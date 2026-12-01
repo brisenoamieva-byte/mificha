@@ -52,11 +52,14 @@ export function HomeTalentSearch({
   data,
   access,
   playerCount,
+  registeredCount = 0,
   initialCategoryFilter = "all",
 }: {
   data: PublicDirectoryData;
   access: ExploreAccess;
   playerCount: number;
+  /** Fichas en la base (incluye ocultas). */
+  registeredCount?: number;
   initialCategoryFilter?: string;
 }) {
   const [query, setQuery] = useState("");
@@ -162,10 +165,28 @@ export function HomeTalentSearch({
           <p className="mt-2 max-w-xl text-sm leading-7 text-white/70 sm:text-base">
             Familias publican con consentimiento del tutor; scouts y academias
             buscan con filtros.
-            {access.unlocked && playerCount > 0 ? (
+            {registeredCount > 0 || playerCount > 0 ? (
               <>
                 {" "}
-                <span className="tabular-nums text-white/90">{playerCount}</span> visibles.
+                {registeredCount > 0 ? (
+                  <>
+                    <span className="tabular-nums text-white/90">{registeredCount}</span>{" "}
+                    registrados
+                    {playerCount > 0 ? (
+                      <>
+                        {" · "}
+                        <span className="tabular-nums text-white/90">{playerCount}</span>{" "}
+                        visibles
+                      </>
+                    ) : null}
+                    .
+                  </>
+                ) : (
+                  <>
+                    <span className="tabular-nums text-white/90">{playerCount}</span>{" "}
+                    visibles.
+                  </>
+                )}
               </>
             ) : null}
           </p>

@@ -67,6 +67,14 @@ async function readOpsJson<T>(admin: SupabaseClient, path: string): Promise<T[]>
   }
 }
 
+/** Total de fichas en roster (incluye ocultas / pending; excluye fusionadas). */
+export async function countTutorRosterFichas(
+  admin: SupabaseClient,
+): Promise<number> {
+  const roster = await readOpsJson<TutorChild>(admin, ROSTER);
+  return roster.filter((child) => !child.merged_into_child_id).length;
+}
+
 /**
  * Fichas tutor con consentimiento (explore_opt_in) para Explorar.
  * Criterio: opt-in firmado + código MF + identidad básica.

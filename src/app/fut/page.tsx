@@ -16,7 +16,10 @@ import {
 } from "@/lib/public-directory";
 import { resolveExploreAccess } from "@/lib/scout-access";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
-import { fetchTutorDirectoryPlayers } from "@/lib/tutor-directory";
+import {
+  countTutorRosterFichas,
+  fetchTutorDirectoryPlayers,
+} from "@/lib/tutor-directory";
 
 export const metadata: Metadata = {
   title: {
@@ -36,7 +39,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [directoryBase, tutorPlayers, access] = await Promise.all([
+  const [directoryBase, tutorPlayers, registeredCount, access] = await Promise.all([
     fetchPublicDirectory().catch(() => ({ academies: [], players: [] })),
     (async () => {
       try {
@@ -44,6 +47,14 @@ export default async function Home() {
         return await fetchTutorDirectoryPlayers(admin);
       } catch {
         return [];
+      }
+    })(),
+    (async () => {
+      try {
+        const admin = createSupabaseAdminClient();
+        return await countTutorRosterFichas(admin);
+      } catch {
+        return 0;
       }
     })(),
     resolveExploreAccess(),
@@ -75,6 +86,7 @@ export default async function Home() {
           data={directory}
           access={access}
           playerCount={playerCount}
+          registeredCount={registeredCount}
           initialCategoryFilter={initialCategoryFilter}
         />
         {/* Anuncios después del hero: la marca/misión abren la página */}
