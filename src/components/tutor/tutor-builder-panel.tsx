@@ -324,7 +324,23 @@ export function TutorBuilderPanel({
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const stepParam = (params.get("step") || "").trim().toLowerCase();
     const hash = window.location.hash;
+
+    // Deep link desde WhatsApp/email: abrir directo la firma de Explorar.
+    if (stepParam === "compartir" || hash === "#compartir") {
+      setStep("compartir");
+      setKeepCapturing(true);
+      window.setTimeout(() => {
+        document.getElementById("tutor-consent")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }, 160);
+      return;
+    }
+
     if (hash === "#fin-de-semana" || progress.photos > 0) {
       setStep("rendimiento");
       if (hash === "#fin-de-semana") {
@@ -1782,7 +1798,10 @@ export function TutorBuilderPanel({
               />
             ) : null}
 
-            <div className="rounded-xl border border-mf-border bg-mf-canvas/80 px-4 py-4">
+            <div
+              id="tutor-consent"
+              className="scroll-mt-24 rounded-xl border border-mf-border bg-mf-canvas/80 px-4 py-4"
+            >
               <p className="text-sm font-semibold text-mf-gph-ink">
                 Para salir en el buscador
               </p>
