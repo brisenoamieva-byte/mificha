@@ -15,7 +15,6 @@ import {
   performancePatchFromGphScoreFilter,
 } from "@/components/marketing/gph-score-filter-select";
 import { HomeMissionStrip } from "@/components/marketing/home-mission-strip";
-import { BrandWordmark } from "@/components/ui/brand-wordmark";
 import { CategoryFilterSelect } from "@/components/ui/category-filter-select";
 import { MexicoLocationSelect } from "@/components/ui/mexico-location-select";
 import { MISION_PATH } from "@/lib/mision";
@@ -156,12 +155,9 @@ export function HomeTalentSearch({
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-white/55">
             Buscador · {CURRENT_SEASON_LABEL}
           </p>
-          <h1 className="mt-3 text-[2rem] font-semibold leading-[1.05] tracking-[-0.04em] text-white sm:text-[2.75rem]">
-            <BrandWordmark className="text-white" />
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg font-medium leading-8 text-white/90 sm:text-xl">
+          <h1 className="mt-3 max-w-2xl text-[1.75rem] font-semibold leading-[1.12] tracking-[-0.035em] text-white sm:text-[2.35rem]">
             El puente entre el talento joven y el futbol profesional.
-          </p>
+          </h1>
           <p className="mt-2 max-w-xl text-sm leading-7 text-white/70 sm:text-base">
             Familias publican con consentimiento del tutor; scouts y academias
             buscan con filtros.
