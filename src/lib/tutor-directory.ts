@@ -146,10 +146,7 @@ export async function fetchTutorDirectoryPlayers(
     let photo_url: string | null = null;
     let video_url: string | null = null;
     if (!skipMediaSigning && coverRow?.storage_path) {
-      const signed = await admin.storage
-        .from(OPS_BUCKET)
-        .createSignedUrl(coverRow.storage_path, 60 * 60 * 6);
-      photo_url = signed.data?.signedUrl ?? null;
+      photo_url = `/fut/api/media/tutor-cover/${child.id}`;
     }
     if (!skipMediaSigning && featuredVideoRow?.storage_path) {
       const signed = await admin.storage

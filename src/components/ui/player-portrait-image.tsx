@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 
 interface PlayerPortraitImageProps {
@@ -11,14 +11,27 @@ interface PlayerPortraitImageProps {
   objectPosition?: string;
   sizes?: string;
   priority?: boolean;
+  /** Iniciales si falla la carga (mejor que ·· en Explorar). */
+  fallbackLabel?: string;
+}
+
+function initialsFromAlt(alt: string, fallbackLabel?: string) {
+  if (fallbackLabel?.trim()) return fallbackLabel.trim().slice(0, 2);
+  const cleaned = alt.replace(/^Retrato de\s+/i, "").trim();
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "··";
+  if (parts.length === 1) return parts[0].slice(0, 2).toLocaleUpperCase("es-MX");
+  return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toLocaleUpperCase("es-MX");
 }
 
 function PortraitFallback({
   alt,
   className,
+  label,
 }: {
   alt: string;
   className?: string;
+  label: string;
 }) {
   return (
     <div
@@ -28,12 +41,16 @@ function PortraitFallback({
       )}
       aria-label={alt}
     >
-      ··
+      {label}
     </div>
   );
 }
 
-/** Retrato optimizado: next/image en assets locales, img nativo en URLs remotas (Supabase, etc.). */
+function isAppLocalAsset(src: string) {
+  return src.startsWith("/") && !src.startsWith("/fut/api/");
+}
+
+/** Retrato optimizado: next/image en assets locales, img nativo en URLs remotas / proxy. */
 export function PlayerPortraitImage({
   src,
   alt,
@@ -41,18 +58,29 @@ export function PlayerPortraitImage({
   objectPosition = "50% 18%",
   sizes = "(max-width: 640px) 50vw, 320px",
   priority = false,
+  fallbackLabel,
 }: PlayerPortraitImageProps) {
   const [failed, setFailed] = useState(false);
-  const isLocalAsset = src.startsWith("/");
+  const [currentSrc, setCurrentSrc] = useState(src);
+  const label = useMemo(
+    () => initialsFromAlt(alt, fallbackLabel),
+    [alt, fallbackLabel],
+  );
+  const isLocalAsset = isAppLocalAsset(currentSrc);
 
-  if (failed || !src) {
-    return <PortraitFallback alt={alt} className={className} />;
+  useEffect(() => {
+    setCurrentSrc(src);
+    setFailed(false);
+  }, [src]);
+
+  if (failed || !currentSrc) {
+    return <PortraitFallback alt={alt} className={className} label={label} />;
   }
 
   if (isLocalAsset) {
     return (
       <Image
-        src={src}
+        src={currentSrc}
         alt={alt}
         fill
         priority={priority}
@@ -67,10 +95,12 @@ export function PlayerPortraitImage({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={src}
+      src={currentSrc}
       alt={alt}
       className={cn("h-full w-full object-cover", className)}
       style={{ objectPosition }}
+      referrerPolicy="no-referrer"
+      loading={priority ? "eager" : "lazy"}
       onError={() => setFailed(true)}
     />
   );
@@ -82,6 +112,7 @@ interface PlayerPortraitThumbProps {
   className?: string;
   objectPosition?: string;
   sizes?: string;
+  fallbackLabel?: string;
 }
 
 export function PlayerPortraitThumb({
@@ -90,18 +121,29 @@ export function PlayerPortraitThumb({
   className,
   objectPosition = "50% 20%",
   sizes = "40px",
+  fallbackLabel,
 }: PlayerPortraitThumbProps) {
   const [failed, setFailed] = useState(false);
-  const isLocalAsset = src.startsWith("/");
+  const [currentSrc, setCurrentSrc] = useState(src);
+  const label = useMemo(
+    () => initialsFromAlt(alt, fallbackLabel),
+    [alt, fallbackLabel],
+  );
+  const isLocalAsset = isAppLocalAsset(currentSrc);
 
-  if (failed || !src) {
-    return <PortraitFallback alt={alt} className={className} />;
+  useEffect(() => {
+    setCurrentSrc(src);
+    setFailed(false);
+  }, [src]);
+
+  if (failed || !currentSrc) {
+    return <PortraitFallback alt={alt} className={className} label={label} />;
   }
 
   if (isLocalAsset) {
     return (
       <Image
-        src={src}
+        src={currentSrc}
         alt={alt}
         fill
         className={cn("object-cover", className)}
@@ -115,10 +157,11 @@ export function PlayerPortraitThumb({
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={src}
+      src={currentSrc}
       alt={alt}
       className={cn("h-full w-full object-cover", className)}
       style={{ objectPosition }}
+      referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
     />
   );

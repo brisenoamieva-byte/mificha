@@ -358,9 +358,14 @@ export async function fetchPublicDirectory(options?: {
           source: "academy" as const,
           public_code: player.id ? publicCodes[player.id] ?? null : null,
           academies: asAcademyEmbed(player.academies),
+          // Proxy same-origin: firma fresca en cada request (evita /object/public 400 y tokens viejos).
           photo_url: skipMediaSigning
             ? null
-            : await signPlayerPhotoUrl(player.photo_url),
+            : player.photo_url && player.id
+              ? `/fut/api/media/player-photo/${player.id}`
+              : player.photo_url
+                ? await signPlayerPhotoUrl(player.photo_url)
+                : null,
           has_gph_evaluation: Boolean(player.id && gphScores.has(player.id)),
           gph_global_score:
             player.id && gphScores.has(player.id)

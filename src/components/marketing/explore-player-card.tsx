@@ -63,6 +63,7 @@ export function ExplorePlayerCard({
           <PlayerPortraitImage
             src={player.photo_url}
             alt={`Retrato de ${fullName}`}
+            fallbackLabel={`${(player.first_name?.[0] ?? "").toLocaleUpperCase("es-MX")}${(player.last_name?.[0] ?? "").toLocaleUpperCase("es-MX")}`}
             className="transition duration-300 group-hover:scale-[1.03]"
             sizes="72px"
           />

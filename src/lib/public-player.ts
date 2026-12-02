@@ -246,7 +246,9 @@ export async function fetchPublicPlayerBySlug(
       ...player,
       photo_url: options?.skipMediaSigning
         ? player.photo_url
-        : await signPlayerPhotoUrl(player.photo_url),
+        : player.photo_url && player.id
+          ? `/fut/api/media/player-photo/${player.id}`
+          : await signPlayerPhotoUrl(player.photo_url),
       video_url: options?.skipMediaSigning
         ? player.video_url
         : await signPlayerVideoUrl(player.video_url),
