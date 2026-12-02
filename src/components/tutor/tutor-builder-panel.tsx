@@ -11,6 +11,7 @@ import {
   ExternalLink,
   FileText,
   ImagePlus,
+  MessageCircle,
   Video,
 } from "lucide-react";
 import { TutorCareerSummaryCard } from "@/components/tutor/tutor-career-summary";
@@ -33,9 +34,11 @@ import {
 } from "@/lib/tutor-family";
 import {
   buildTutorProgress,
+  isCoreBasicsReady,
   isExploreListingReady,
   type TutorBuilderStepId,
 } from "@/lib/tutor-ficha-progress";
+import { buildPlayerShareWhatsAppText } from "@/lib/viral-share";
 import { MEMBERSHIP_CHECKOUT_DISABLED } from "@/lib/gph-commerce";
 import type { TutorLinkedPerformance } from "@/lib/tutor-linked-performance";
 import {
@@ -242,6 +245,7 @@ export function TutorBuilderPanel({
   });
   const [weekendSaved, setWeekendSaved] = useState(false);
   const [weekendError, setWeekendError] = useState<string | null>(null);
+  const [showOptionalSteps, setShowOptionalSteps] = useState(false);
   const editorPanelRef = useRef<HTMLDivElement | null>(null);
   const isGoalkeeper = /portero/i.test(form.position || child.profile.position || "");
 
@@ -321,6 +325,26 @@ export function TutorBuilderPanel({
   const shareHref = shareAccess ? tutorSharePath(shareAccess) : null;
   const materialsHref = shareAccess ? agentMaterialsPath(shareAccess) : null;
   const showAcademy = hasLinkedAcademy || linkSuggestions.length > 0;
+  const absoluteShareUrl = shareAccess
+    ? buildTutorShareAbsoluteUrl(shareAccess)
+    : null;
+  const whatsappShareHref = absoluteShareUrl
+    ? `https://wa.me/?text=${encodeURIComponent(
+        buildPlayerShareWhatsAppText({
+          playerName: form.player_name || child.player_name,
+          publicCode: child.public_code,
+          shareUrl: absoluteShareUrl,
+        }),
+      )}`
+    : null;
+  const nextAction = progress.nextAction;
+  const basicsReady = isCoreBasicsReady({
+    player_name: form.player_name || child.player_name,
+    profile: {
+      birth_date: form.birth_date || child.profile.birth_date,
+      position: form.position || child.profile.position,
+    },
+  });
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -341,20 +365,26 @@ export function TutorBuilderPanel({
       return;
     }
 
-    if (hash === "#fin-de-semana" || progress.photos > 0) {
+    if (
+      stepParam === "rendimiento" ||
+      hash === "#fin-de-semana" ||
+      hash === "#rendimiento"
+    ) {
       setStep("rendimiento");
-      if (hash === "#fin-de-semana") {
-        window.setTimeout(() => {
-          document.getElementById("fin-de-semana")?.scrollIntoView({
-            behavior: "smooth",
-            block: "start",
-          });
-        }, 120);
-      }
+      setKeepCapturing(true);
+      window.setTimeout(() => {
+        document.getElementById("fin-de-semana")?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+      }, 160);
       return;
     }
-    if (progress.photos === 0) setStep("material");
-    // Solo al cambiar de ficha: el domingo o subir foto van primero.
+
+    // Onboarding corto: datos → foto → firmar (un solo siguiente paso).
+    setStep(progress.nextAction.step);
+    setKeepCapturing(true);
+    // Solo al cambiar de ficha.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- boot por child
   }, [child.id]);
 
@@ -452,28 +482,27 @@ export function TutorBuilderPanel({
               style={{ width: `${progress.percent}%` }}
             />
           </div>
-          {progress.photos === 0 ? (
-            <button
-              type="button"
-              onClick={() => goToStep("material")}
-              className="mf-btn-gph mt-4 w-full sm:w-auto"
+          {whatsappShareHref && progress.coreLaunchReady ? (
+            <a
+              href={whatsappShareHref}
+              target="_blank"
+              rel="noreferrer"
+              className="mf-btn-gph mt-4 inline-flex w-full items-center justify-center gap-2 sm:w-auto"
             >
-              <ImagePlus className="h-4 w-4" />
-              Subir foto
-            </button>
+              <MessageCircle className="h-4 w-4" />
+              Mandar por WhatsApp
+            </a>
           ) : null}
           {!child.explore_opt_in ? (
-            <p className="mt-3 text-sm leading-6 text-mf-text-secondary">
-              Ya puedes mandar el link. Para salir en el buscador, lo firma el tutor
-              en{" "}
+            <p className="mt-3 text-sm leading-6 text-amber-900">
+              Sin firma no te encuentran en Explorar.{" "}
               <button
                 type="button"
                 onClick={() => goToStep("compartir")}
-                className="font-semibold text-mf-gph hover:underline"
+                className="font-semibold text-mf-gph underline"
               >
-                Compartir
+                Firmar ahora
               </button>
-              .
             </p>
           ) : (
             <p className="mt-3 text-sm leading-6 text-mf-text-secondary">
@@ -509,34 +538,55 @@ export function TutorBuilderPanel({
       </div>
 
       <div className="order-1 space-y-4 lg:order-2">
-        <div className="rounded-2xl border border-emerald-200/90 bg-emerald-50 px-4 py-3.5">
-          <p className="text-sm font-semibold text-emerald-950">Hoy</p>
-          <p className="mt-0.5 text-xs leading-5 text-emerald-950/80">
-            Lo rápido: anota el partido o manda tu ficha.
+        <div
+          className={cn(
+            "rounded-2xl border px-4 py-3.5",
+            nextAction.tone === "urgent"
+              ? "border-amber-300 bg-amber-50"
+              : nextAction.tone === "ready"
+                ? "border-emerald-200 bg-emerald-50"
+                : "border-mf-gph/30 bg-mf-gph-soft",
+          )}
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mf-gph">
+            Siguiente paso
+          </p>
+          <p
+            className={cn(
+              "mt-1 text-sm font-semibold",
+              nextAction.tone === "urgent" ? "text-amber-950" : "text-mf-gph-ink",
+            )}
+          >
+            {nextAction.title}
+          </p>
+          <p
+            className={cn(
+              "mt-0.5 text-xs leading-5",
+              nextAction.tone === "urgent"
+                ? "text-amber-950/80"
+                : "text-mf-text-secondary",
+            )}
+          >
+            {nextAction.detail}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={() => goToStep("rendimiento")}
-              className="inline-flex items-center justify-center rounded-lg bg-mf-accent-dark px-3.5 py-2 text-sm font-semibold text-white hover:bg-[#047857]"
-            >
-              Sumar partido
-            </button>
-            <button
-              type="button"
-              onClick={() => goToStep("compartir")}
+              onClick={() => goToStep(nextAction.step)}
               className="inline-flex items-center justify-center rounded-lg bg-mf-gph px-3.5 py-2 text-sm font-semibold text-white hover:bg-[#163f70]"
             >
-              Compartir
+              {nextAction.cta}
             </button>
-            {shareHref ? (
-              <Link
-                href={shareHref}
+            {whatsappShareHref && progress.coreLaunchReady ? (
+              <a
+                href={whatsappShareHref}
                 target="_blank"
-                className="inline-flex items-center justify-center rounded-lg border border-emerald-300 bg-white px-3.5 py-2 text-sm font-semibold text-emerald-950 hover:bg-emerald-100/60"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3.5 py-2 text-sm font-semibold text-emerald-950 hover:bg-emerald-100/60"
               >
-                Ver ficha
-              </Link>
+                <MessageCircle className="h-4 w-4" />
+                WhatsApp
+              </a>
             ) : null}
           </div>
         </div>
@@ -555,34 +605,24 @@ export function TutorBuilderPanel({
             Armar ficha
           </p>
           <h2 className="mt-1 text-xl font-semibold text-mf-gph-ink">
-            Completa paso a paso
+            {progress.coreLaunchReady ? "Mejora tu ficha" : "Listo en 1 minuto"}
           </h2>
           <p className="mt-2 text-sm leading-6 text-mf-text-secondary">
-            Toca un paso para editarlo. Empieza por la foto si aún no hay.
+            {progress.coreLaunchReady
+              ? "Ya puedes mandarla. Suma club, historia o partidos cuando quieras."
+              : "Solo datos básicos, una foto y firmar. El resto es opcional."}
           </p>
 
-          {progress.photos === 0 ? (
-            <button
-              type="button"
-              onClick={() => goToStep("material")}
-              className="mt-4 flex w-full cursor-pointer items-center gap-3 rounded-xl border border-mf-gph/35 bg-mf-gph-soft px-4 py-4 text-left transition hover:border-mf-gph hover:bg-white hover:shadow-sm"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-mf-gph text-white">
-                <ImagePlus className="h-5 w-5" />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-semibold text-mf-gph-ink">
-                  Subir contenido de {child.player_name}
-                </span>
-                <span className="mt-0.5 block text-xs leading-5 text-mf-text-secondary">
-                  Foto de portada, video o nota. Toca aquí para abrir la carga.
-                </span>
-              </span>
-            </button>
-          ) : null}
-
           <ol className="mt-5 space-y-2">
-            {progress.steps.map((item) => (
+            {progress.steps
+              .filter(
+                (item) =>
+                  item.core ||
+                  progress.coreLaunchReady ||
+                  showOptionalSteps ||
+                  item.id === step,
+              )
+              .map((item) => (
               <li key={item.id}>
                 <button
                   type="button"
@@ -591,7 +631,7 @@ export function TutorBuilderPanel({
                     "flex w-full cursor-pointer items-start gap-3 rounded-xl border px-3 py-3 text-left transition duration-150",
                     step === item.id
                       ? "border-mf-gph bg-mf-gph-soft shadow-sm ring-1 ring-mf-gph/25"
-                      : item.id === "material" && !item.done
+                      : item.core && !item.done
                         ? "border-mf-gph/40 bg-white shadow-sm hover:border-mf-gph hover:bg-mf-gph-soft hover:shadow-md"
                         : "border-mf-border bg-mf-canvas hover:border-mf-gph hover:bg-mf-gph-soft hover:shadow-sm",
                   )}
@@ -608,6 +648,11 @@ export function TutorBuilderPanel({
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold text-mf-gph-ink">
                       {item.label}
+                      {!item.core ? (
+                        <span className="ml-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-mf-text-muted">
+                          Opcional
+                        </span>
+                      ) : null}
                     </span>
                     <span className="mt-0.5 block text-xs text-mf-text-secondary">
                       {item.hint}
@@ -617,7 +662,7 @@ export function TutorBuilderPanel({
                     <span className="mt-0.5 shrink-0 text-[10px] font-semibold uppercase tracking-[0.12em] text-mf-gph">
                       Editando
                     </span>
-                  ) : item.id === "material" && !item.done ? (
+                  ) : item.id === nextAction.step && !item.done ? (
                     <span className="mt-0.5 shrink-0 text-[10px] font-semibold uppercase tracking-[0.12em] text-mf-gph">
                       Aquí
                     </span>
@@ -626,6 +671,15 @@ export function TutorBuilderPanel({
               </li>
             ))}
           </ol>
+          {!progress.coreLaunchReady && !showOptionalSteps ? (
+            <button
+              type="button"
+              className="mt-3 text-xs font-semibold text-mf-gph hover:underline"
+              onClick={() => setShowOptionalSteps(true)}
+            >
+              Ver pasos opcionales
+            </button>
+          ) : null}
         </section>
 
         <div ref={editorPanelRef} className="scroll-mt-24 space-y-4">
@@ -637,8 +691,8 @@ export function TutorBuilderPanel({
             {step === "identidad" ? (
               <>
                 <StepHeading
-                  title="Identidad"
-                  detail="Nombre, fecha y ciudad para la portada."
+                  title="Datos básicos"
+                  detail="Tres campos. Luego foto y firma para salir en Explorar."
                 />
                 <label className="block text-sm font-medium text-mf-text">
                   Nombre completo
@@ -658,6 +712,7 @@ export function TutorBuilderPanel({
                   Fecha de nacimiento
                   <input
                     type="date"
+                    required
                     value={form.birth_date}
                     onChange={(event) =>
                       setForm((current) => ({
@@ -668,25 +723,76 @@ export function TutorBuilderPanel({
                     className={inputClass}
                   />
                 </label>
-                <MexicoLocationSelect
-                  state={form.state}
-                  city={form.city}
-                  onStateChange={(state) =>
-                    setForm((current) => ({ ...current, state }))
-                  }
-                  onCityChange={(city) =>
-                    setForm((current) => ({ ...current, city }))
-                  }
-                  selectClassName="focus:!border-mf-gph focus:!shadow-[0_0_0_3px_color-mix(in_srgb,var(--mf-gph)_16%,transparent)]"
-                />
+                <label className="block text-sm font-medium text-mf-text">
+                  Posición
+                  <select
+                    required
+                    value={form.position}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        position: event.target.value,
+                      }))
+                    }
+                    className={inputClass}
+                  >
+                    <option value="">Selecciona…</option>
+                    {TUTOR_POSITION_OPTIONS.map((position) => (
+                      <option key={position} value={position}>
+                        {position}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <details className="rounded-xl border border-mf-border bg-mf-canvas px-3 py-2">
+                  <summary className="cursor-pointer text-sm font-medium text-mf-text-secondary">
+                    Ciudad (opcional)
+                  </summary>
+                  <div className="mt-3">
+                    <MexicoLocationSelect
+                      state={form.state}
+                      city={form.city}
+                      onStateChange={(state) =>
+                        setForm((current) => ({ ...current, state }))
+                      }
+                      onCityChange={(city) =>
+                        setForm((current) => ({ ...current, city }))
+                      }
+                      selectClassName="focus:!border-mf-gph focus:!shadow-[0_0_0_3px_color-mix(in_srgb,var(--mf-gph)_16%,transparent)]"
+                    />
+                  </div>
+                </details>
+                {basicsReady && !child.explore_opt_in ? (
+                  <div id="tutor-consent" className="scroll-mt-24 pt-2">
+                    <TutorConsentPanel
+                      exploreOptIn={Boolean(child.explore_opt_in)}
+                      exploreOptInAt={child.explore_opt_in_at}
+                      exploreConsentEvidence={child.explore_consent_evidence}
+                      linkedAcademyName={child.linked_academy_name}
+                      linkedNeedsAcademyConsent={Boolean(
+                        child.linked_player_id &&
+                          child.linked_performance &&
+                          !child.linked_performance.isPublicFicha,
+                      )}
+                      busy={busy}
+                      onSignExplore={(name) => onToggleExploreOptIn(true, name)}
+                      onRevokeExplore={() => onToggleExploreOptIn(false)}
+                      onSignAcademy={
+                        onSignLinkedAcademyConsent
+                          ? (name) => onSignLinkedAcademyConsent(name)
+                          : undefined
+                      }
+                    />
+                  </div>
+                ) : null}
               </>
             ) : null}
 
             {step === "cancha" ? (
               <>
                 <StepHeading
-                  title="Perfil en cancha"
-                  detail="Lo que un visor o club quiere ver de un vistazo."
+                  title="Más perfil"
+                  detail="Opcional. Lo que un visor quiere ver de un vistazo."
                 />
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="block text-sm font-medium text-mf-text">
@@ -792,6 +898,17 @@ export function TutorBuilderPanel({
                     />
                   </label>
                 </div>
+                <MexicoLocationSelect
+                  state={form.state}
+                  city={form.city}
+                  onStateChange={(state) =>
+                    setForm((current) => ({ ...current, state }))
+                  }
+                  onCityChange={(city) =>
+                    setForm((current) => ({ ...current, city }))
+                  }
+                  selectClassName="focus:!border-mf-gph focus:!shadow-[0_0_0_3px_color-mix(in_srgb,var(--mf-gph)_16%,transparent)]"
+                />
               </>
             ) : null}
 
@@ -1327,6 +1444,15 @@ export function TutorBuilderPanel({
                 ))
               )}
             </ul>
+            {progress.photos > 0 && !child.explore_opt_in ? (
+              <button
+                type="button"
+                onClick={() => goToStep("compartir")}
+                className="mf-btn-gph w-full justify-center sm:w-auto"
+              >
+                Siguiente: firmar para Explorar
+              </button>
+            ) : null}
           </section>
         ) : null}
 

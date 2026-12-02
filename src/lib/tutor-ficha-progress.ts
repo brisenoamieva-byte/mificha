@@ -28,6 +28,28 @@ export interface TutorProgressStep {
   hint: string;
   done: boolean;
   weight: number;
+  /** Pasos del lanzamiento rápido (1 min). */
+  core?: boolean;
+}
+
+export type TutorNextAction = {
+  step: TutorBuilderStepId;
+  title: string;
+  detail: string;
+  cta: string;
+  tone: "urgent" | "default" | "ready";
+};
+
+/** Nombre + nacimiento + posición: lo mínimo para existir. */
+export function isCoreBasicsReady(input: {
+  player_name: string;
+  profile: Pick<TutorChildProfile, "birth_date" | "position">;
+}) {
+  return Boolean(
+    input.player_name.trim() &&
+      input.profile.birth_date &&
+      input.profile.position,
+  );
 }
 
 export function isExploreListingReady(input: {
@@ -43,6 +65,66 @@ export function isExploreListingReady(input: {
   );
 }
 
+/** Listo para mandar con cara: básicos + foto + consentimiento. */
+export function isCoreLaunchReady(input: TutorProgressInput) {
+  const photos = input.materials.filter((item) => item.kind === "photo").length;
+  return isCoreBasicsReady(input) && photos > 0 && Boolean(input.exploreOptIn);
+}
+
+/** Un solo siguiente paso para el banner del tutor. */
+export function getTutorNextAction(input: TutorProgressInput): TutorNextAction {
+  const photos = input.materials.filter((item) => item.kind === "photo").length;
+  if (!isCoreBasicsReady(input)) {
+    return {
+      step: "identidad",
+      title: "Listo en 1 minuto",
+      detail: "Nombre, fecha de nacimiento y posición. Luego foto y firma.",
+      cta: "Completar datos",
+      tone: "urgent",
+    };
+  }
+  if (photos === 0) {
+    return {
+      step: "material",
+      title: "Sube una foto",
+      detail: "Con cara en la ficha se entiende al instante. Toma 20 segundos.",
+      cta: "Subir foto",
+      tone: "urgent",
+    };
+  }
+  if (!input.exploreOptIn) {
+    return {
+      step: "compartir",
+      title: "Firma para salir en Explorar",
+      detail: "Sin consentimiento los scouts no te encuentran en el buscador.",
+      cta: "Firmar ahora",
+      tone: "urgent",
+    };
+  }
+  const seasons = input.seasons ?? [];
+  const hasManualStats = seasons.some(
+    (row) =>
+      Boolean(row.tournament_name?.trim()) &&
+      (Number(row.matches) > 0 || Number(row.minutes) > 0),
+  );
+  if (!input.hasLinkedAcademy && !hasManualStats) {
+    return {
+      step: "rendimiento",
+      title: "Anota el último partido",
+      detail: "Goles, asistencias o minutos. Mantén la ficha viva.",
+      cta: "Sumar partido",
+      tone: "default",
+    };
+  }
+  return {
+    step: "compartir",
+    title: "Lista para mandar",
+    detail: "Comparte el link por WhatsApp con academias o scouts.",
+    cta: "Compartir ficha",
+    tone: "ready",
+  };
+}
+
 export function buildTutorProgress(input: TutorProgressInput) {
   const profile = input.profile;
   const photos = input.materials.filter((item) => item.kind === "photo").length;
@@ -53,75 +135,93 @@ export function buildTutorProgress(input: TutorProgressInput) {
       (Number(row.matches) > 0 || Number(row.minutes) > 0),
   );
   const exploreReady = isExploreListingReady(input);
+  const basicsReady = isCoreBasicsReady(input);
 
   const steps: TutorProgressStep[] = [
     {
       id: "identidad",
-      label: "Identidad",
-      hint: "Nombre, fecha de nacimiento y ciudad",
-      done: Boolean(
-        input.player_name.trim() && profile.birth_date && profile.city,
-      ),
-      weight: 20,
-    },
-    {
-      id: "cancha",
-      label: "En cancha",
-      hint: "Posición, pie, estatura y club",
-      done: Boolean(
-        profile.position &&
-          profile.dominant_foot &&
-          profile.height_cm &&
-          (profile.club || profile.school),
-      ),
-      weight: 20,
-    },
-    {
-      id: "historia",
-      label: "Historia",
-      hint: "Presentación y objetivo",
-      done: Boolean(profile.bio?.trim() && profile.goals?.trim()),
-      weight: 15,
+      label: "Datos básicos",
+      hint: "Nombre, fecha de nacimiento y posición",
+      done: basicsReady,
+      weight: 25,
+      core: true,
     },
     {
       id: "material",
       label: "Subir foto",
       hint: "Foto de portada (video opcional)",
       done: photos > 0,
-      weight: 15,
+      weight: 25,
+      core: true,
+    },
+    {
+      id: "compartir",
+      label: "Publicar",
+      hint: exploreReady
+        ? "Lista para mandar y visible en Explorar"
+        : "Firma el consentimiento para salir en Explorar",
+      done: exploreReady,
+      weight: 25,
+      core: true,
+    },
+    {
+      id: "cancha",
+      label: "Más perfil",
+      hint: "Pie, estatura, club y ciudad (opcional)",
+      done: Boolean(
+        profile.dominant_foot &&
+          profile.height_cm &&
+          (profile.club || profile.school) &&
+          profile.city,
+      ),
+      weight: 10,
+      core: false,
+    },
+    {
+      id: "historia",
+      label: "Historia",
+      hint: "Presentación y objetivo (opcional)",
+      done: Boolean(profile.bio?.trim() && profile.goals?.trim()),
+      weight: 5,
+      core: false,
     },
     {
       id: "rendimiento",
       label: "Rendimiento",
       hint: input.hasLinkedAcademy
         ? "Academia ligada · puedes sumar torneos previos"
-        : "Al menos un torneo con partidos o minutos",
+        : "Anota partidos o minutos (opcional al inicio)",
       done: Boolean(input.hasLinkedAcademy) || hasManualStats,
-      weight: 20,
-    },
-    {
-      id: "compartir",
-      label: "Compartir",
-      hint: exploreReady
-        ? "Lista para mandar y visible en Explorar"
-        : "Mándala por WhatsApp; Explorar lo firma el tutor",
-      done: exploreReady || Boolean(input.player_name.trim() && photos > 0),
       weight: 10,
+      core: false,
     },
   ];
 
   const earned = steps.reduce((sum, step) => sum + (step.done ? step.weight : 0), 0);
   const percent = Math.min(100, Math.round(earned));
-  const next = steps.find((step) => !step.done) ?? steps[steps.length - 1];
+  const nextAction = getTutorNextAction(input);
+  const next =
+    steps.find((step) => step.id === nextAction.step) ??
+    steps.find((step) => !step.done) ??
+    steps[steps.length - 1];
 
-  const statusLabel =
-    percent >= 90
+  const statusLabel = isCoreLaunchReady(input)
+    ? percent >= 90
       ? "Lista para presentar"
-      : percent >= 55
-        ? "Va tomando forma"
-        : percent >= 25
-          ? "Empezando"
-          : "Por completar";
+      : "Lista para mandar"
+    : basicsReady
+      ? "Casi lista"
+      : "Empieza en 1 minuto";
 
-  return { steps, percent, next, statusLabel, photos, videos: 0, stories: 0 };
+  return {
+    steps,
+    percent,
+    next,
+    nextAction,
+    statusLabel,
+    photos,
+    videos: 0,
+    stories: 0,
+    coreLaunchReady: isCoreLaunchReady(input),
+  };
 }
