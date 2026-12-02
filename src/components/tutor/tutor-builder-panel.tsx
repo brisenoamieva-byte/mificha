@@ -1962,6 +1962,8 @@ export function TutorBuilderPanel({
               player_name: child.player_name,
               profile: child.profile,
               exploreOptIn: child.explore_opt_in,
+              photoCount: child.materials.filter((item) => item.kind === "photo")
+                .length,
             }) ? (
               <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
                 <p className="text-sm font-semibold text-amber-950">
@@ -1989,6 +1991,19 @@ export function TutorBuilderPanel({
                         onClick={() => goToStep("identidad")}
                       >
                         completar
+                      </button>
+                    </li>
+                  ) : null}
+                  {child.materials.filter((item) => item.kind === "photo").length ===
+                  0 ? (
+                    <li>
+                      Falta foto de portada —{" "}
+                      <button
+                        type="button"
+                        className="font-semibold underline"
+                        onClick={() => goToStep("material")}
+                      >
+                        subir foto
                       </button>
                     </li>
                   ) : null}

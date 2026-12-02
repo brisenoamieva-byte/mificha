@@ -77,11 +77,13 @@ export async function countTutorRosterFichas(
 
 /**
  * Fichas tutor con consentimiento (explore_opt_in) para Explorar.
- * Criterio: opt-in firmado + código MF + identidad básica.
+ * Criterio: opt-in + código MF + identidad básica + foto de portada.
  */
 export async function fetchTutorDirectoryPlayers(
   admin: SupabaseClient,
+  options?: { skipMediaSigning?: boolean },
 ): Promise<DirectoryPlayer[]> {
+  const skipMediaSigning = Boolean(options?.skipMediaSigning);
   const [roster, materials, seasons] = await Promise.all([
     readOpsJson<TutorChild>(admin, ROSTER),
     readOpsJson<TutorMaterial>(admin, MATERIALS),
@@ -98,7 +100,14 @@ export async function fetchTutorDirectoryPlayers(
     if (!code) return false;
     if (!child.player_name?.trim()) return false;
     if (!child.profile?.birth_date || !child.profile?.position) return false;
-    return true;
+    const hasPhoto = materials.some(
+      (row) =>
+        row.child_id === child.id &&
+        row.guardian_user_id === child.guardian_user_id &&
+        row.kind === "photo" &&
+        Boolean(row.storage_path),
+    );
+    return hasPhoto;
   });
 
   const out: DirectoryPlayer[] = [];
@@ -136,16 +145,16 @@ export async function fetchTutorDirectoryPlayers(
 
     let photo_url: string | null = null;
     let video_url: string | null = null;
-    if (coverRow?.storage_path) {
+    if (!skipMediaSigning && coverRow?.storage_path) {
       const signed = await admin.storage
         .from(OPS_BUCKET)
-        .createSignedUrl(coverRow.storage_path, 60 * 60);
+        .createSignedUrl(coverRow.storage_path, 60 * 60 * 6);
       photo_url = signed.data?.signedUrl ?? null;
     }
-    if (featuredVideoRow?.storage_path) {
+    if (!skipMediaSigning && featuredVideoRow?.storage_path) {
       const signed = await admin.storage
         .from(OPS_BUCKET)
-        .createSignedUrl(featuredVideoRow.storage_path, 60 * 60);
+        .createSignedUrl(featuredVideoRow.storage_path, 60 * 60 * 6);
       video_url = signed.data?.signedUrl ?? null;
     }
 

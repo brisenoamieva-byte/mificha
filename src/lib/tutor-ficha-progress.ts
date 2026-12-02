@@ -56,12 +56,15 @@ export function isExploreListingReady(input: {
   player_name: string;
   profile: TutorChildProfile;
   exploreOptIn?: boolean;
+  /** Sin foto la card en Explorar sale sin cara; no listar. */
+  photoCount?: number;
 }) {
   return Boolean(
     input.exploreOptIn &&
       input.player_name.trim() &&
       input.profile.birth_date &&
-      input.profile.position,
+      input.profile.position &&
+      (input.photoCount ?? 0) > 0,
   );
 }
 
@@ -134,7 +137,10 @@ export function buildTutorProgress(input: TutorProgressInput) {
       Boolean(row.tournament_name?.trim()) &&
       (Number(row.matches) > 0 || Number(row.minutes) > 0),
   );
-  const exploreReady = isExploreListingReady(input);
+  const exploreReady = isExploreListingReady({
+    ...input,
+    photoCount: photos,
+  });
   const basicsReady = isCoreBasicsReady(input);
 
   const steps: TutorProgressStep[] = [

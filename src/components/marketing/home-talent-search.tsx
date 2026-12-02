@@ -20,7 +20,7 @@ import { MexicoLocationSelect } from "@/components/ui/mexico-location-select";
 import { MISION_PATH } from "@/lib/mision";
 import {
   isMarketingPlaceholderAcademy,
-  normalizeExplorePlayerName,
+  explorePlayerDedupeKey,
 } from "@/lib/explore-demo-data";
 import {
   EXPLORE_PAGE_SIZE,
@@ -100,7 +100,7 @@ export function HomeTalentSearch({
     const seen = new Set<string>();
     const unique: DirectoryPlayer[] = [];
     for (const player of real) {
-      const key = normalizeExplorePlayerName(player.first_name, player.last_name);
+      const key = explorePlayerDedupeKey(player);
       if (seen.has(key)) continue;
       seen.add(key);
       unique.push(player);

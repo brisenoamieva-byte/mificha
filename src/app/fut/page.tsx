@@ -39,12 +39,18 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [directoryBase, tutorPlayers, registeredCount, access] = await Promise.all([
-    fetchPublicDirectory().catch(() => ({ academies: [], players: [] })),
+  const access = await resolveExploreAccess();
+  const skipMediaSigning = !access.unlocked;
+
+  const [directoryBase, tutorPlayers, registeredCount] = await Promise.all([
+    fetchPublicDirectory({ skipMediaSigning }).catch(() => ({
+      academies: [],
+      players: [],
+    })),
     (async () => {
       try {
         const admin = createSupabaseAdminClient();
-        return await fetchTutorDirectoryPlayers(admin);
+        return await fetchTutorDirectoryPlayers(admin, { skipMediaSigning });
       } catch {
         return [];
       }
@@ -57,7 +63,6 @@ export default async function Home() {
         return 0;
       }
     })(),
-    resolveExploreAccess(),
   ]);
 
   const academySlugs = new Set(directoryBase.players.map((player) => player.slug));

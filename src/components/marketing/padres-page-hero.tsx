@@ -44,7 +44,10 @@ export function PadresPageHero() {
             </ul>
 
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/fut/tutor" className="mf-btn-gph">
+              <Link
+                href="/fut/entrar?next=/fut/tutor&utm_source=padres&utm_medium=cta&utm_campaign=crear_ficha"
+                className="mf-btn-gph"
+              >
                 Ir al espacio tutor
               </Link>
               <Link href="/fut/evaluaciones" className="mf-btn-gph-ghost">

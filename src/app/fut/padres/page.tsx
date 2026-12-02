@@ -35,7 +35,10 @@ export default function PadresPage() {
               futbol te encuentren. Si ligas la academia, el mismo link muestra stats de torneo
               y la evaluación GPH.
             </p>
-            <Link href="/fut/tutor" className="mf-btn-gph self-start">
+            <Link
+              href="/fut/entrar?next=/fut/tutor&utm_source=padres&utm_medium=cta&utm_campaign=crear_ficha"
+              className="mf-btn-gph self-start"
+            >
               Entrar al espacio tutor
               <ArrowRight className="h-4 w-4" />
             </Link>

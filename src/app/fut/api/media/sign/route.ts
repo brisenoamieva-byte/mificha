@@ -86,7 +86,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const signed: Record<string, string> = {};
+  const signed: Record<string, string | null> = {};
   await Promise.all(
     unique.map(async (url) => {
       const bucket = detectBucket(url);
@@ -96,10 +96,12 @@ export async function POST(request: Request) {
       }
       const path = extractStoragePath(url, bucket);
       if (!path || !pathAllowed(path, access)) {
-        signed[url] = url;
+        // Sin path de bucket privado usable: no reenviar URL pública rota.
+        signed[url] = path ? null : url;
         return;
       }
-      signed[url] = (await signMediaUrlIfNeeded(url, bucket)) ?? url;
+      // Bucket privado: si falla el firmado, no devolver /object/public (400).
+      signed[url] = (await signMediaUrlIfNeeded(url, bucket)) ?? null;
     }),
   );
 

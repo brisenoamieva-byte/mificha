@@ -48,28 +48,59 @@ export function extractStoragePath(publicUrl: string, bucket: MediaBucket): stri
   return null;
 }
 
+async function createSignedUrlWithRetry(
+  supabase: SupabaseClient,
+  bucket: MediaBucket,
+  path: string,
+  expiresInSeconds: number,
+) {
+  let lastError: string | null = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const { data, error } = await supabase.storage
+      .from(bucket)
+      .createSignedUrl(path, expiresInSeconds);
+    if (data?.signedUrl) return data.signedUrl;
+    lastError = error?.message ?? "sign_failed";
+    // 429 / transient: breve espera y reintento.
+    await new Promise((resolve) => setTimeout(resolve, 150 * (attempt + 1)));
+  }
+  if (lastError) {
+    console.warn(`[storage] sign failed ${bucket}/${path}: ${lastError}`);
+  }
+  return null;
+}
+
 export async function signMediaUrlIfNeeded(
   publicUrl: string | null,
   bucket: MediaBucket,
-  expiresInSeconds = 60 * 60,
+  /** 6h: el directorio se revalida ~60s; evita imgs rotas si el HTML se cachea un rato. */
+  expiresInSeconds = 60 * 60 * 6,
 ): Promise<string | null> {
   if (!publicUrl) return null;
 
   const supabase = getServiceSupabase();
-  if (!supabase) return publicUrl;
-
   const path = extractStoragePath(publicUrl, bucket);
-  if (!path) return publicUrl;
 
-  const { data, error } = await supabase.storage
-    .from(bucket)
-    .createSignedUrl(path, expiresInSeconds);
-
-  if (error || !data?.signedUrl) {
-    return publicUrl;
+  // URL de Storage reconocida: el bucket player-photos es privado.
+  // La URL /object/public/... responde 400; nunca la devolvemos al cliente.
+  if (path) {
+    if (!supabase) return null;
+    return createSignedUrlWithRetry(supabase, bucket, path, expiresInSeconds);
   }
 
-  return data.signedUrl;
+  // Path crudo (sin host) guardado a veces en DB.
+  if (!publicUrl.startsWith("http") && !publicUrl.startsWith("/")) {
+    if (!supabase) return null;
+    return createSignedUrlWithRetry(
+      supabase,
+      bucket,
+      publicUrl.replace(/^\//, ""),
+      expiresInSeconds,
+    );
+  }
+
+  // CDN / externo: dejar pasar.
+  return publicUrl;
 }
 
 export async function signPlayerPhotoUrl(photoUrl: string | null) {

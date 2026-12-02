@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import { authConfirmUrl, signIn, signUp } from "@/lib/auth";
+import { authConfirmUrl, safeInternalPath, signIn, signUp } from "@/lib/auth";
 import { BRAND_WHATSAPP_DISPLAY } from "@/lib/brand";
 import { supabase } from "@/lib/supabase";
 
@@ -130,8 +130,8 @@ export function UnifiedEnter() {
         /* sessionStorage puede fallar en modo estricto */
       }
 
-      if (nextOverride?.startsWith("/")) {
-        window.location.replace(nextOverride);
+      if (nextOverride) {
+        window.location.replace(safeInternalPath(nextOverride, "/fut/tutor"));
         window.setTimeout(showLogin, 4000);
         return;
       }
@@ -171,8 +171,7 @@ export function UnifiedEnter() {
     setResendNotice(null);
     setLoading(true);
     const normalizedEmail = email.trim().toLowerCase();
-    const nextPath =
-      nextOverride?.startsWith("/") ? nextOverride : "/fut/tutor";
+    const nextPath = safeInternalPath(nextOverride, "/fut/tutor");
 
     try {
       if (mode === "signup") {
@@ -223,8 +222,8 @@ export function UnifiedEnter() {
         /* ignore */
       }
 
-      if (nextOverride?.startsWith("/")) {
-        window.location.replace(nextOverride);
+      if (nextOverride) {
+        window.location.replace(safeInternalPath(nextOverride, "/fut/tutor"));
         return;
       }
 
@@ -234,7 +233,7 @@ export function UnifiedEnter() {
         setLoading(false);
         return;
       }
-      window.location.replace(path);
+      window.location.replace(safeInternalPath(path, "/fut/tutor"));
     } catch (submitError) {
       const message = getErrorMessage(submitError);
       setError(message);
@@ -254,8 +253,7 @@ export function UnifiedEnter() {
     setResendingConfirm(true);
     setResendNotice(null);
     try {
-      const nextPath =
-        nextOverride?.startsWith("/") ? nextOverride : "/fut/tutor";
+      const nextPath = safeInternalPath(nextOverride, "/fut/tutor");
       const { error: resendError } = await supabase.auth.resend({
         type: "signup",
         email: normalizedEmail,

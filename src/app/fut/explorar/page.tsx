@@ -43,17 +43,22 @@ export default async function ExplorarPage({
   const initialCity = firstParam(params.city);
   const initialCategory = firstParam(params.category);
 
-  const [data, tutorPlayers, access, heat] = await Promise.all([
-    fetchPublicDirectory().catch(() => ({ academies: [], players: [] })),
+  const access = await resolveExploreAccess();
+  const skipMediaSigning = !access.unlocked;
+
+  const [data, tutorPlayers, heat] = await Promise.all([
+    fetchPublicDirectory({ skipMediaSigning }).catch(() => ({
+      academies: [],
+      players: [],
+    })),
     (async () => {
       try {
         const admin = createSupabaseAdminClient();
-        return await fetchTutorDirectoryPlayers(admin);
+        return await fetchTutorDirectoryPlayers(admin, { skipMediaSigning });
       } catch {
         return [];
       }
     })(),
-    resolveExploreAccess(),
     (async () => {
       try {
         const admin = createSupabaseAdminClient();

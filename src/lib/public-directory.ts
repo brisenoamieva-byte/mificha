@@ -268,9 +268,13 @@ export function hasActivePerformanceFilter(
   );
 }
 
-export async function fetchPublicDirectory(): Promise<PublicDirectoryData> {
+export async function fetchPublicDirectory(options?: {
+  /** Vista locked: no firmar fotos (sanitize las anula). Evita 429 bajo tráfico anónimo. */
+  skipMediaSigning?: boolean;
+}): Promise<PublicDirectoryData> {
   try {
     const { url, key } = getSupabaseHeaders();
+    const skipMediaSigning = Boolean(options?.skipMediaSigning);
 
     const [academiesResponse, playersResponse] = await Promise.all([
       fetch(
@@ -328,31 +332,47 @@ export async function fetchPublicDirectory(): Promise<PublicDirectoryData> {
         import("@/lib/supabase-admin"),
         import("@/lib/public-player-code"),
       ]);
-    const admin = createSupabaseAdminClient();
+    let admin: ReturnType<typeof createSupabaseAdminClient> | null = null;
+    try {
+      admin = createSupabaseAdminClient();
+    } catch (adminError) {
+      console.warn("fetchPublicDirectory: admin client unavailable", adminError);
+    }
     const [gphScores, seasonStatsById, publicCodes] = await Promise.all([
       fetchLatestGphScoresByPlayerId(playerIds),
       fetchActiveSeasonStatsByPlayerId(playerIds, url, key),
-      ensurePlayerPublicCodes(admin, playerIds).catch(
-        () => ({} as Record<string, string>),
-      ),
+      admin
+        ? ensurePlayerPublicCodes(admin, playerIds).catch(
+            () => ({} as Record<string, string>),
+          )
+        : Promise.resolve({} as Record<string, string>),
     ]);
-    const players = await Promise.all(
-      consented.map(async (player) => ({
-        ...player,
-        source: "academy" as const,
-        public_code: player.id ? publicCodes[player.id] ?? null : null,
-        academies: asAcademyEmbed(player.academies),
-        photo_url: await signPlayerPhotoUrl(player.photo_url),
-        has_gph_evaluation: Boolean(player.id && gphScores.has(player.id)),
-        gph_global_score:
-          player.id && gphScores.has(player.id)
-            ? (gphScores.get(player.id) ?? null)
-            : null,
-        season_stats: player.id
-          ? (seasonStatsById.get(player.id) ?? { ...EMPTY_SEASON_STATS })
-          : { ...EMPTY_SEASON_STATS },
-      })),
-    );
+    // Firmar en lotes: createSignedUrl en paralelo masivo dispara 429.
+    const players: DirectoryPlayer[] = [];
+    const SIGN_BATCH = 12;
+    for (let i = 0; i < consented.length; i += SIGN_BATCH) {
+      const batch = consented.slice(i, i + SIGN_BATCH);
+      const signedBatch = await Promise.all(
+        batch.map(async (player) => ({
+          ...player,
+          source: "academy" as const,
+          public_code: player.id ? publicCodes[player.id] ?? null : null,
+          academies: asAcademyEmbed(player.academies),
+          photo_url: skipMediaSigning
+            ? null
+            : await signPlayerPhotoUrl(player.photo_url),
+          has_gph_evaluation: Boolean(player.id && gphScores.has(player.id)),
+          gph_global_score:
+            player.id && gphScores.has(player.id)
+              ? (gphScores.get(player.id) ?? null)
+              : null,
+          season_stats: player.id
+            ? (seasonStatsById.get(player.id) ?? { ...EMPTY_SEASON_STATS })
+            : { ...EMPTY_SEASON_STATS },
+        })),
+      );
+      players.push(...(signedBatch as DirectoryPlayer[]));
+    }
 
     return { academies, players };
   } catch (error) {

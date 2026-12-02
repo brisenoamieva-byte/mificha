@@ -191,18 +191,28 @@ export function normalizeExplorePlayerName(firstName: string, lastName: string) 
     .trim();
 }
 
+/** Clave estable: id/slug antes que nombre (la vista locked colapsa a "Juan R."). */
+export function explorePlayerDedupeKey(
+  player: Pick<DirectoryPlayer, "id" | "slug" | "first_name" | "last_name" | "public_code">,
+) {
+  if (player.id) return `id:${player.id}`;
+  if (player.public_code) return `code:${player.public_code}`;
+  if (player.slug) return `slug:${player.slug}`;
+  return `name:${normalizeExplorePlayerName(player.first_name, player.last_name)}`;
+}
+
 /** Total de perfiles únicos reales en el listado público (sin demos ni seed). */
 export function countExploreDirectoryPlayers(data: PublicDirectoryData): number {
   const realPlayers = data.players.filter(
     (player) => !isPlaceholderExplorePlayer(player),
   );
-  const seenNames = new Set<string>();
+  const seen = new Set<string>();
   let count = 0;
 
   for (const player of realPlayers) {
-    const nameKey = normalizeExplorePlayerName(player.first_name, player.last_name);
-    if (seenNames.has(nameKey)) continue;
-    seenNames.add(nameKey);
+    const key = explorePlayerDedupeKey(player);
+    if (seen.has(key)) continue;
+    seen.add(key);
     count += 1;
   }
 

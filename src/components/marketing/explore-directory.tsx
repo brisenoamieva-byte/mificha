@@ -17,7 +17,7 @@ import {
 } from "@/components/marketing/gph-score-filter-select";
 import {
   isMarketingPlaceholderAcademy,
-  normalizeExplorePlayerName,
+  explorePlayerDedupeKey,
 } from "@/lib/explore-demo-data";
 import { collectBirthDatesFromDirectory } from "@/lib/player-category";
 import {
@@ -142,9 +142,9 @@ export function ExploreDirectory({
     const unique: DirectoryPlayer[] = [];
 
     for (const player of realPlayers) {
-      const nameKey = normalizeExplorePlayerName(player.first_name, player.last_name);
-      if (seenNames.has(nameKey)) continue;
-      seenNames.add(nameKey);
+      const key = explorePlayerDedupeKey(player);
+      if (seenNames.has(key)) continue;
+      seenNames.add(key);
       unique.push(player);
     }
 

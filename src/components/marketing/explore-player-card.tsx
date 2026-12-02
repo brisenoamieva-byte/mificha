@@ -69,8 +69,8 @@ export function ExplorePlayerCard({
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-1 text-sm font-semibold text-mf-text-muted">
             <span>
-              {player.first_name[0]}
-              {player.last_name[0]}
+              {(player.first_name?.[0] ?? "·").toLocaleUpperCase("es-MX")}
+              {(player.last_name?.[0] ?? "").toLocaleUpperCase("es-MX")}
             </span>
             {!unlocked ? <Lock className="h-3.5 w-3.5 text-mf-gph" aria-hidden /> : null}
           </div>

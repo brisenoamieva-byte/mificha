@@ -1428,7 +1428,7 @@ export function TutorWorkspace({ workspace = "tutor" }: TutorWorkspaceProps) {
                         : "rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-900"
                   }
                 >
-                  {item.explore_opt_in ? "En Explorar" : "Oculta"}
+                  {item.explore_opt_in ? "Consentida" : "Oculta"}
                 </span>
               </button>
             ))}

@@ -6,13 +6,23 @@ function appOrigin() {
   return process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ?? "https://www.mificha.mx";
 }
 
+/** Solo rutas internas relativas. Bloquea //evil y URLs absolutas. */
+export function safeInternalPath(
+  raw: string | null | undefined,
+  fallback = "/fut/tutor",
+): string {
+  if (!raw) return fallback;
+  const value = raw.trim();
+  if (!value.startsWith("/")) return fallback;
+  if (value.startsWith("//")) return fallback;
+  if (value.includes("://") || value.includes("\\")) return fallback;
+  return value;
+}
+
 /** Destino del link de confirmación / recovery (consume hash/code). */
 export function authConfirmUrl(opts?: { nextPath?: string }) {
   const origin = appOrigin();
-  const next =
-    opts?.nextPath && opts.nextPath.startsWith("/")
-      ? opts.nextPath
-      : "/fut/tutor";
+  const next = safeInternalPath(opts?.nextPath, "/fut/tutor");
   return `${origin}/fut/confirmar?next=${encodeURIComponent(next)}`;
 }
 
@@ -72,10 +82,7 @@ export async function requestPasswordReset(
   opts?: { nextPath?: string },
 ) {
   const origin = appOrigin();
-  const next =
-    opts?.nextPath && opts.nextPath.startsWith("/")
-      ? opts.nextPath
-      : "/fut/login";
+  const next = safeInternalPath(opts?.nextPath, "/fut/login");
   const redirectTo = `${origin}/fut/recuperar/nueva?next=${encodeURIComponent(next)}`;
 
   const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
