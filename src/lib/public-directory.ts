@@ -1,3 +1,4 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PlayerPosition } from "@/types/database";
 import { locationMatches } from "@/lib/mexico-locations";
 import { fetchLatestGphScoresByPlayerId } from "@/lib/gph-player-link";
@@ -390,22 +391,15 @@ export async function fetchPublicDirectory(options?: {
   }
 }
 
-async function fetchCracksPlayerIds(admin: {
-  from: (table: "player_achievements") => {
-    select: (columns: string) => {
-      eq: (
-        column: string,
-        value: string,
-      ) => PromiseLike<{ data: Array<{ player_id: string }> | null; error: { message: string } | null }>;
-    };
-  };
-}) {
+async function fetchCracksPlayerIds(admin: SupabaseClient) {
   const { data, error } = await admin
     .from("player_achievements")
     .select("player_id")
     .eq("achievement_key", "cracks_elegido");
   if (error || !data) return new Set<string>();
-  return new Set(data.map((row) => String(row.player_id)));
+  return new Set(
+    (data as Array<{ player_id: string }>).map((row) => String(row.player_id)),
+  );
 }
 
 export function parsePlayerSlugFromInput(input: string) {
