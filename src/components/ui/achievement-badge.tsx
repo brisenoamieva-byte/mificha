@@ -1,5 +1,7 @@
+import { ClubCallMedal } from "@/components/ui/club-call-medal";
 import { CracksMedal } from "@/components/ui/cracks-medal";
 import { GphDiagnosisMedal } from "@/components/ui/gph-diagnosis-medal";
+import { isClubCallAchievementKey } from "@/lib/club-call-insignia";
 import { CRACKS_ACHIEVEMENT_KEY } from "@/lib/cracks-insignia";
 import { GPH_DIAGNOSIS_ACHIEVEMENT_KEY } from "@/lib/gph-diagnosis-insignia";
 import { cn } from "@/lib/utils";
@@ -65,6 +67,25 @@ export function AchievementBadge({
         )}
       >
         <GphDiagnosisMedal size={compact ? 64 : 84} />
+        <div className="min-w-0">
+          <p className="text-base font-semibold text-mf-text">{resolvedTitle}</p>
+          {resolvedDescription ? (
+            <p className="mt-1 text-xs leading-5 text-slate-600">{resolvedDescription}</p>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+
+  if (isClubCallAchievementKey(achievementKey)) {
+    return (
+      <div
+        className={cn(
+          "flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-3 text-left",
+          className,
+        )}
+      >
+        <ClubCallMedal achievementKey={achievementKey} size={compact ? 64 : 84} />
         <div className="min-w-0">
           <p className="text-base font-semibold text-mf-text">{resolvedTitle}</p>
           {resolvedDescription ? (

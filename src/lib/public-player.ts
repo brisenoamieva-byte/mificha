@@ -9,6 +9,7 @@ import {
   getPerformanceHighlights,
   normalizeMatchPerformanceRows,
 } from "@/lib/performance-analytics";
+import { mergeVerifiedClubAchievements } from "@/lib/club-call-insignia";
 import { fetchLatestGphSummary, type PublicGphSummary } from "@/lib/gph-player-link";
 
 export interface PublicPlayerAchievement {
@@ -215,6 +216,8 @@ export async function fetchPublicPlayerBySlug(
   if (achievementsResponse.ok) {
     achievements = (await achievementsResponse.json()) as PublicPlayerAchievement[];
   }
+  // Convocatorias verificadas en código hasta autorizar escritura en DB.
+  achievements = mergeVerifiedClubAchievements(player.id, achievements);
 
   let promoVideos: PublicPlayerVideo[] = [];
 

@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ClubCallMedal } from "@/components/ui/club-call-medal";
 import { CracksMedal } from "@/components/ui/cracks-medal";
 import { GphDiagnosisMedal } from "@/components/ui/gph-diagnosis-medal";
 import { AchievementBadge } from "@/components/ui/achievement-badge";
+import { isClubCallAchievementKey } from "@/lib/club-call-insignia";
 import { CRACKS_ACHIEVEMENT_KEY } from "@/lib/cracks-insignia";
 import { GPH_DIAGNOSIS_ACHIEVEMENT_KEY } from "@/lib/gph-diagnosis-insignia";
 import type { PublicGphSummary } from "@/lib/gph-player-link";
@@ -11,6 +13,7 @@ import {
   achievementSeenStorageKey,
   buildAchievementUnlockPayload,
   pickAchievementToCelebrate,
+  resolveForcedAchievementKey,
   type AchievementUnlockPayload,
 } from "@/lib/achievement-unlock";
 import { cn } from "@/lib/utils";
@@ -42,14 +45,7 @@ export function AchievementUnlockMoment({
   const [entered, setEntered] = useState(false);
 
   useEffect(() => {
-    const preferred =
-      forceKey === "gph" ||
-      forceKey === "diagnostico" ||
-      forceKey === GPH_DIAGNOSIS_ACHIEVEMENT_KEY
-        ? GPH_DIAGNOSIS_ACHIEVEMENT_KEY
-        : forceKey === "cracks" || forceKey === CRACKS_ACHIEVEMENT_KEY
-          ? CRACKS_ACHIEVEMENT_KEY
-          : null;
+    const preferred = resolveForcedAchievementKey(forceKey);
 
     const keys =
       force && preferred
@@ -132,6 +128,7 @@ export function AchievementUnlockMoment({
 
   const isCracks = payload.key === CRACKS_ACHIEVEMENT_KEY;
   const isGph = payload.key === GPH_DIAGNOSIS_ACHIEVEMENT_KEY;
+  const isClub = isClubCallAchievementKey(payload.key);
 
   return (
     <div
@@ -162,6 +159,8 @@ export function AchievementUnlockMoment({
             <CracksMedal size={148} />
           ) : isGph ? (
             <GphDiagnosisMedal size={148} />
+          ) : isClub ? (
+            <ClubCallMedal achievementKey={payload.key} size={148} />
           ) : (
             <AchievementBadge
               achievementKey={payload.key}

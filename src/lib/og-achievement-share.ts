@@ -1,4 +1,8 @@
 import {
+  clubCallDetailForPlayer,
+  clubCallFromAchievementKey,
+} from "@/lib/club-call-insignia";
+import {
   cracksCallout,
   CRACKS_ACHIEVEMENT_KEY,
   CRACKS_MEDAL_SRC,
@@ -75,6 +79,8 @@ export function buildOgAchievementSharePayload(
   let medalPublicPath: string | null = null;
   let accent = style.accent;
 
+  const club = clubCallFromAchievementKey(achievementKey);
+
   if (achievementKey === CRACKS_ACHIEVEMENT_KEY) {
     fact = "Elegido para otra etapa";
     detail = cracksCallout(player.id);
@@ -85,6 +91,11 @@ export function buildOgAchievementSharePayload(
     detail = gphDiagnosisDetail(data.gph);
     medalPublicPath = GPH_DIAGNOSIS_MEDAL_SRC;
     accent = "#f54200";
+  } else if (club) {
+    fact = club.fact;
+    detail = clubCallDetailForPlayer(player.id, achievementKey);
+    medalPublicPath = club.medalSrc;
+    accent = club.accent;
   }
 
   return {

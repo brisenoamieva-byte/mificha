@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { Share2, Trophy } from "lucide-react";
 import { AchievementBadge } from "@/components/ui/achievement-badge";
+import {
+  clubCallDetailForPlayer,
+  clubCallFromAchievementKey,
+  isClubCallAchievementKey,
+} from "@/lib/club-call-insignia";
 import { cracksCallout, CRACKS_ACHIEVEMENT_KEY } from "@/lib/cracks-insignia";
 import {
   GPH_DIAGNOSIS_ACHIEVEMENT_KEY,
@@ -59,7 +64,18 @@ export function PlayerAchievementsShelf({
                     ? [GPH_DIAGNOSIS_FACT, gphDiagnosisDetail(gph)]
                         .filter(Boolean)
                         .join(" · ")
-                    : undefined
+                    : isClubCallAchievementKey(achievement.achievement_key)
+                      ? [
+                          clubCallFromAchievementKey(achievement.achievement_key)
+                            ?.fact,
+                          clubCallDetailForPlayer(
+                            playerId,
+                            achievement.achievement_key,
+                          ),
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")
+                      : undefined
               }
               compact
               className="group-hover:ring-2 group-hover:ring-amber-200"

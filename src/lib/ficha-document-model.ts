@@ -3,6 +3,10 @@ import { DEMO_FICHA_PREVIEW } from "@/lib/demo-ficha-preview";
 import { computeSeasonSummary } from "@/lib/ficha-content";
 import { cracksCallout, CRACKS_ACHIEVEMENT_KEY } from "@/lib/cracks-insignia";
 import {
+  clubCallDetailForPlayer,
+  isClubCallAchievementKey,
+} from "@/lib/club-call-insignia";
+import {
   GPH_DIAGNOSIS_ACHIEVEMENT_KEY,
   gphDiagnosisDetail,
 } from "@/lib/gph-diagnosis-insignia";
@@ -234,7 +238,9 @@ export function buildPublicFichaDocument(data: PublicPlayerData): FichaDocumentM
             ? cracksCallout(player.id)
             : item.achievement_key === GPH_DIAGNOSIS_ACHIEVEMENT_KEY
               ? gphDiagnosisDetail(data.gph)
-              : null;
+              : isClubCallAchievementKey(item.achievement_key)
+                ? clubCallDetailForPlayer(player.id, item.achievement_key)
+                : null;
         return {
           key: item.achievement_key,
           title: definition.title,

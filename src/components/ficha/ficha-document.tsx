@@ -9,8 +9,13 @@ import { GphEvaluationBadge } from "@/components/ui/gph-evaluation-badge";
 import { PlayerCategoryBadge } from "@/components/ui/player-category-badge";
 import { PlayerPortraitImage } from "@/components/ui/player-portrait-image";
 import { BrandWordmark } from "@/components/ui/brand-wordmark";
+import { ClubCallMedal } from "@/components/ui/club-call-medal";
 import { CracksMedal } from "@/components/ui/cracks-medal";
 import { GphDiagnosisMedal } from "@/components/ui/gph-diagnosis-medal";
+import {
+  clubCallFromAchievementKey,
+  isClubCallAchievementKey,
+} from "@/lib/club-call-insignia";
 import { CRACKS_ACHIEVEMENT_KEY } from "@/lib/cracks-insignia";
 import {
   GPH_DIAGNOSIS_ACHIEVEMENT_KEY,
@@ -56,15 +61,17 @@ export function FichaDocument({
 
   const showSeason =
     (model.seasonStats?.total_matches ?? 0) > 0 || (model.seasonStats?.total_minutes ?? 0) > 0;
-  const featuredKeys = new Set([
-    CRACKS_ACHIEVEMENT_KEY,
-    GPH_DIAGNOSIS_ACHIEVEMENT_KEY,
-  ]);
-  const featuredAchievements = model.achievements.filter((item) =>
-    featuredKeys.has(item.key),
+  const featuredAchievements = model.achievements.filter(
+    (item) =>
+      item.key === CRACKS_ACHIEVEMENT_KEY ||
+      item.key === GPH_DIAGNOSIS_ACHIEVEMENT_KEY ||
+      isClubCallAchievementKey(item.key),
   );
   const otherAchievements = model.achievements.filter(
-    (item) => !featuredKeys.has(item.key),
+    (item) =>
+      item.key !== CRACKS_ACHIEVEMENT_KEY &&
+      item.key !== GPH_DIAGNOSIS_ACHIEVEMENT_KEY &&
+      !isClubCallAchievementKey(item.key),
   );
 
   return (
@@ -225,8 +232,10 @@ export function FichaDocument({
             >
               {item.key === CRACKS_ACHIEVEMENT_KEY ? (
                 <CracksMedal size={76} />
-              ) : (
+              ) : item.key === GPH_DIAGNOSIS_ACHIEVEMENT_KEY ? (
                 <GphDiagnosisMedal size={76} />
+              ) : (
+                <ClubCallMedal achievementKey={item.key} size={76} />
               )}
               <div className="min-w-0">
                 <SectionLabel>{FICHA_COPY.insignias}</SectionLabel>
@@ -234,7 +243,10 @@ export function FichaDocument({
                 <p className="text-xs text-mf-text-secondary">
                   {item.key === CRACKS_ACHIEVEMENT_KEY
                     ? "Elegido para otra etapa"
-                    : GPH_DIAGNOSIS_FACT}
+                    : item.key === GPH_DIAGNOSIS_ACHIEVEMENT_KEY
+                      ? GPH_DIAGNOSIS_FACT
+                      : (clubCallFromAchievementKey(item.key)?.fact ??
+                        "Convocatoria verificada")}
                 </p>
                 {item.detail ? (
                   <p className="mt-0.5 text-xs font-medium text-mf-text">{item.detail}</p>
