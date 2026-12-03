@@ -97,6 +97,8 @@ export interface DirectoryPlayer {
   photo_url: string | null;
   video_url?: string | null;
   has_gph_evaluation?: boolean;
+  /** Insignia Cracks: elegido para una etapa siguiente. */
+  has_cracks?: boolean;
   /** Última calificación global GPH (1–5), si existe. */
   gph_global_score?: number | null;
   /** academy = plantel certificado; tutor = ficha armada por el tutor */
@@ -338,7 +340,7 @@ export async function fetchPublicDirectory(options?: {
     } catch (adminError) {
       console.warn("fetchPublicDirectory: admin client unavailable", adminError);
     }
-    const [gphScores, seasonStatsById, publicCodes] = await Promise.all([
+    const [gphScores, seasonStatsById, publicCodes, cracksIds] = await Promise.all([
       fetchLatestGphScoresByPlayerId(playerIds),
       fetchActiveSeasonStatsByPlayerId(playerIds, url, key),
       admin
@@ -346,6 +348,7 @@ export async function fetchPublicDirectory(options?: {
             () => ({} as Record<string, string>),
           )
         : Promise.resolve({} as Record<string, string>),
+      admin ? fetchCracksPlayerIds(admin) : Promise.resolve(new Set<string>()),
     ]);
     // Firmar en lotes: createSignedUrl en paralelo masivo dispara 429.
     const players: DirectoryPlayer[] = [];
@@ -367,6 +370,7 @@ export async function fetchPublicDirectory(options?: {
                 ? await signPlayerPhotoUrl(player.photo_url)
                 : null,
           has_gph_evaluation: Boolean(player.id && gphScores.has(player.id)),
+          has_cracks: Boolean(player.id && cracksIds.has(player.id)),
           gph_global_score:
             player.id && gphScores.has(player.id)
               ? (gphScores.get(player.id) ?? null)
@@ -384,6 +388,24 @@ export async function fetchPublicDirectory(options?: {
     console.error("fetchPublicDirectory failed:", error);
     return { academies: [], players: [] };
   }
+}
+
+async function fetchCracksPlayerIds(admin: {
+  from: (table: "player_achievements") => {
+    select: (columns: string) => {
+      eq: (
+        column: string,
+        value: string,
+      ) => PromiseLike<{ data: Array<{ player_id: string }> | null; error: { message: string } | null }>;
+    };
+  };
+}) {
+  const { data, error } = await admin
+    .from("player_achievements")
+    .select("player_id")
+    .eq("achievement_key", "cracks_elegido");
+  if (error || !data) return new Set<string>();
+  return new Set(data.map((row) => String(row.player_id)));
 }
 
 export function parsePlayerSlugFromInput(input: string) {

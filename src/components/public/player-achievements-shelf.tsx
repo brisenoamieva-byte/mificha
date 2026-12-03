@@ -1,17 +1,20 @@
 import Link from "next/link";
 import { Share2, Trophy } from "lucide-react";
 import { AchievementBadge } from "@/components/ui/achievement-badge";
+import { cracksCallout, CRACKS_ACHIEVEMENT_KEY } from "@/lib/cracks-insignia";
 import { buildAchievementShareUrl } from "@/lib/share-ficha";
 
 import type { PublicPlayerAchievement } from "@/lib/public-player";
 
 interface PlayerAchievementsShelfProps {
   slug: string;
+  playerId?: string;
   achievements: PublicPlayerAchievement[];
 }
 
 export function PlayerAchievementsShelf({
   slug,
+  playerId,
   achievements,
 }: PlayerAchievementsShelfProps) {
   if (achievements.length === 0) {
@@ -25,7 +28,7 @@ export function PlayerAchievementsShelf({
         <h2 className="text-lg font-semibold text-mf-text">Insignias verificadas</h2>
       </div>
       <p className="mt-2 text-sm text-mf-text-secondary">
-        Logros desbloqueados con stats oficiales. Toca una insignia para compartir su tarjeta.
+        Toca una insignia para compartir su tarjeta.
       </p>
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         {achievements.map((achievement) => (
@@ -36,6 +39,16 @@ export function PlayerAchievementsShelf({
           >
             <AchievementBadge
               achievementKey={achievement.achievement_key}
+              description={
+                achievement.achievement_key === CRACKS_ACHIEVEMENT_KEY
+                  ? [
+                      "Elegido por los visores para una etapa siguiente.",
+                      cracksCallout(playerId),
+                    ]
+                      .filter(Boolean)
+                      .join(" ")
+                  : undefined
+              }
               compact
               className="group-hover:ring-2 group-hover:ring-amber-200"
             />

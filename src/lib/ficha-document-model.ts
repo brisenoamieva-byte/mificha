@@ -1,6 +1,7 @@
 import { calculateAge, getPositionLabel } from "@/lib/dashboard-utils";
 import { DEMO_FICHA_PREVIEW } from "@/lib/demo-ficha-preview";
 import { computeSeasonSummary } from "@/lib/ficha-content";
+import { cracksCallout, CRACKS_ACHIEVEMENT_KEY } from "@/lib/cracks-insignia";
 import { getAchievementDefinition } from "@/lib/player-achievements";
 import { computeParticipationBreakdown } from "@/lib/player-visual-profile";
 import {
@@ -19,6 +20,7 @@ export interface FichaDocumentAchievement {
   key: string;
   title: string;
   emoji: string;
+  detail?: string;
 }
 
 export interface FichaDocumentLastMatch {
@@ -227,6 +229,10 @@ export function buildPublicFichaDocument(data: PublicPlayerData): FichaDocumentM
           key: item.achievement_key,
           title: definition.title,
           emoji: definition.emoji,
+          detail:
+            item.achievement_key === CRACKS_ACHIEVEMENT_KEY
+              ? (cracksCallout(player.id) ?? undefined)
+              : undefined,
         };
       })
       .filter((item): item is FichaDocumentAchievement => item != null),

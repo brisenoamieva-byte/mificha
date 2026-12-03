@@ -9,6 +9,8 @@ import { GphEvaluationBadge } from "@/components/ui/gph-evaluation-badge";
 import { PlayerCategoryBadge } from "@/components/ui/player-category-badge";
 import { PlayerPortraitImage } from "@/components/ui/player-portrait-image";
 import { BrandWordmark } from "@/components/ui/brand-wordmark";
+import { CracksMedal } from "@/components/ui/cracks-medal";
+import { CRACKS_ACHIEVEMENT_KEY } from "@/lib/cracks-insignia";
 import { FICHA_COPY, computeSeasonSummary } from "@/lib/ficha-content";
 import type { FichaDocumentModel } from "@/lib/ficha-document-model";
 import { cn } from "@/lib/utils";
@@ -49,6 +51,10 @@ export function FichaDocument({
 
   const showSeason =
     (model.seasonStats?.total_matches ?? 0) > 0 || (model.seasonStats?.total_minutes ?? 0) > 0;
+  const cracks = model.achievements.filter((item) => item.key === CRACKS_ACHIEVEMENT_KEY);
+  const otherAchievements = model.achievements.filter(
+    (item) => item.key !== CRACKS_ACHIEVEMENT_KEY,
+  );
 
   return (
     <article
@@ -200,6 +206,27 @@ export function FichaDocument({
         ) : null}
       </div>
 
+      {!isHero && cracks.length > 0
+        ? cracks.map((item) => (
+            <section
+              key={item.key}
+              className="flex items-center gap-3 border-b border-mf-border-subtle px-4 py-3 sm:px-5"
+            >
+              <CracksMedal size={76} />
+              <div className="min-w-0">
+                <SectionLabel>{FICHA_COPY.insignias}</SectionLabel>
+                <p className="mt-1 text-sm font-semibold text-mf-text">{item.title}</p>
+                <p className="text-xs text-mf-text-secondary">
+                  Elegido para otra etapa
+                </p>
+                {item.detail ? (
+                  <p className="mt-0.5 text-xs font-medium text-mf-text">{item.detail}</p>
+                ) : null}
+              </div>
+            </section>
+          ))
+        : null}
+
       {showSeason ? <FichaSeasonBlock stats={model.seasonStats} summary={summary} compact /> : null}
 
       {model.lastMatch || (!isHero && model.participation) ? (
@@ -257,11 +284,11 @@ export function FichaDocument({
         />
       ) : null}
 
-      {!isHero && model.achievements.length > 0 ? (
+      {!isHero && otherAchievements.length > 0 ? (
         <section className="px-4 py-3 sm:px-5">
           <SectionLabel>{FICHA_COPY.insignias}</SectionLabel>
           <div className="mt-2 flex flex-wrap gap-1.5">
-            {model.achievements.map((item) => (
+            {otherAchievements.map((item) => (
               <span
                 key={item.key}
                 className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-900 ring-1 ring-amber-200/80"

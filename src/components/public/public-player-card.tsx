@@ -87,7 +87,11 @@ export function PublicPlayerCard({ data }: PublicPlayerCardProps) {
         </div>
 
         <div className="print:hidden">
-          <PlayerAchievementsShelf slug={player.slug} achievements={achievements} />
+          <PlayerAchievementsShelf
+            slug={player.slug}
+            playerId={player.id}
+            achievements={achievements}
+          />
 
           {history.length > 0 ? (
             <section className="mt-6 rounded-xl border border-mf-border bg-white px-5 py-6 sm:px-6">

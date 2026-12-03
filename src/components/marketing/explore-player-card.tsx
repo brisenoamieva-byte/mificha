@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Film, Lock, MapPin, ShieldCheck } from "lucide-react";
+import { CracksMedal } from "@/components/ui/cracks-medal";
 import { GphEvaluationBadge } from "@/components/ui/gph-evaluation-badge";
 import { PlayerPortraitImage } from "@/components/ui/player-portrait-image";
 import { PlayerCategoryBadge } from "@/components/ui/player-category-badge";
@@ -154,6 +155,12 @@ export function ExplorePlayerCard({
               Verificada
             </span>
           )}
+          {player.has_cracks ? (
+            <span className="inline-flex items-center gap-1 font-semibold text-mf-text">
+              <CracksMedal size={28} />
+              Cracks
+            </span>
+          ) : null}
           {unlocked && player.has_gph_evaluation ? (
             <GphEvaluationBadge asSpan score={player.gph_global_score} />
           ) : null}

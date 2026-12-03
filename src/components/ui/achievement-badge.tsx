@@ -1,3 +1,5 @@
+import { CracksMedal } from "@/components/ui/cracks-medal";
+import { CRACKS_ACHIEVEMENT_KEY } from "@/lib/cracks-insignia";
 import { cn } from "@/lib/utils";
 import {
   getAchievementDefinition,
@@ -32,6 +34,25 @@ export function AchievementBadge({
   const resolvedRarity = rarity ?? definition?.rarity ?? "common";
   const resolvedEmoji = emoji ?? definition?.emoji ?? "🏅";
   const styles = RARITY_STYLES[resolvedRarity];
+
+  if (achievementKey === CRACKS_ACHIEVEMENT_KEY) {
+    return (
+      <div
+        className={cn(
+          "flex items-center gap-3 rounded-2xl border border-red-200 bg-white px-3 py-3 text-left",
+          className,
+        )}
+      >
+        <CracksMedal size={compact ? 64 : 84} />
+        <div className="min-w-0">
+          <p className="text-base font-semibold text-mf-text">{resolvedTitle}</p>
+          {resolvedDescription ? (
+            <p className="mt-1 text-xs leading-5 text-slate-600">{resolvedDescription}</p>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

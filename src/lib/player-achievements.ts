@@ -12,6 +12,13 @@ export interface AchievementDefinition {
 }
 
 export const ACHIEVEMENT_DEFINITIONS: Record<string, AchievementDefinition> = {
+  cracks_elegido: {
+    key: "cracks_elegido",
+    title: "Cracks",
+    description: "Elegido por los visores para una etapa siguiente.",
+    rarity: "epic",
+    emoji: "C",
+  },
   first_match: {
     key: "first_match",
     title: "Primera titularidad",
