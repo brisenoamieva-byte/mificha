@@ -225,14 +225,15 @@ export function buildPublicFichaDocument(data: PublicPlayerData): FichaDocumentM
       .map((item) => {
         const definition = getAchievementDefinition(item.achievement_key);
         if (!definition) return null;
+        const detail =
+          item.achievement_key === CRACKS_ACHIEVEMENT_KEY
+            ? cracksCallout(player.id)
+            : null;
         return {
           key: item.achievement_key,
           title: definition.title,
           emoji: definition.emoji,
-          detail:
-            item.achievement_key === CRACKS_ACHIEVEMENT_KEY
-              ? (cracksCallout(player.id) ?? undefined)
-              : undefined,
+          ...(detail ? { detail } : {}),
         };
       })
       .filter((item): item is FichaDocumentAchievement => item != null),
