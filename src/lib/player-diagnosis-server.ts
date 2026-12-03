@@ -320,8 +320,22 @@ export async function createPlayerDiagnosis(
     }
     throw new Error(error.message);
   }
+
+  const diagnosis = mapDiagnosisRow(data as Record<string, unknown>);
+  try {
+    const { awardGphDiagnosisAchievement } = await import(
+      "@/lib/award-gph-diagnosis-achievement"
+    );
+    await awardGphDiagnosisAchievement(admin, {
+      playerId: diagnosis.player_id,
+      academyId: diagnosis.academy_id,
+    });
+  } catch {
+    /* la ficha se guarda aunque la insignia falle */
+  }
+
   return {
-    diagnosis: mapDiagnosisRow(data as Record<string, unknown>),
+    diagnosis,
     shareToken,
     shareUrl: buildDiagnosisShareUrl(shareToken),
   };
@@ -571,7 +585,21 @@ export async function updatePlayerDiagnosis(
   }
 
   if (error) throw new Error(error.message);
-  return mapDiagnosisRow(data as Record<string, unknown>);
+
+  const diagnosis = mapDiagnosisRow(data as Record<string, unknown>);
+  try {
+    const { awardGphDiagnosisAchievement } = await import(
+      "@/lib/award-gph-diagnosis-achievement"
+    );
+    await awardGphDiagnosisAchievement(admin, {
+      playerId: diagnosis.player_id,
+      academyId: diagnosis.academy_id,
+    });
+  } catch {
+    /* la ficha se guarda aunque la insignia falle */
+  }
+
+  return diagnosis;
 }
 
 export async function findDiagnosisByShareToken(

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FichaLockedTeaser } from "@/components/marketing/explore-paywall";
 import { SiteFooter, SiteHeader } from "@/components/marketing/site-header";
+import { AchievementUnlockMoment } from "@/components/public/achievement-unlock-moment";
 import { PublicPlayerCard } from "@/components/public/public-player-card";
 import { getPositionLabel } from "@/lib/dashboard-utils";
 import { isDemoPlayerSlug } from "@/lib/demo-ficha-preview";
@@ -21,6 +22,12 @@ import { resolveExploreAccess } from "@/lib/scout-access";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}
+
+function firstParam(value: string | string[] | undefined) {
+  if (Array.isArray(value)) return value[0] ?? "";
+  return value ?? "";
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -82,8 +89,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function PlayerPublicPage({ params }: PageProps) {
+export default async function PlayerPublicPage({
+  params,
+  searchParams,
+}: PageProps) {
   const { slug } = await params;
+  const query = await searchParams;
+  const insigniaParam = firstParam(query.insignia).toLowerCase();
+  const forceUnlockMoment = Boolean(insigniaParam);
+  const forceUnlockKey =
+    insigniaParam === "1" || insigniaParam === "true" ? null : insigniaParam || null;
 
   if (isDemoPlayerSlug(slug)) {
     notFound();
@@ -105,6 +120,20 @@ export default async function PlayerPublicPage({ params }: PageProps) {
     const loginHref = `/fut/login?next=${encodeURIComponent(fichaPath)}`;
     return (
       <div className="flex min-h-dvh flex-col bg-mf-canvas">
+        {forceUnlockMoment ? (
+          <AchievementUnlockMoment
+            playerId={data.player.id}
+            slug={data.player.slug}
+            firstName={data.player.first_name}
+            lastName={data.player.last_name}
+            achievementKeys={data.achievements.map(
+              (item) => item.achievement_key,
+            )}
+            gph={data.gph}
+            force
+            forceKey={forceUnlockKey}
+          />
+        ) : null}
         <SiteHeader actionHref="/fut/tutor" actionLabel="Mis fichas" />
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
           <FichaLockedTeaser
@@ -128,5 +157,11 @@ export default async function PlayerPublicPage({ params }: PageProps) {
     );
   }
 
-  return <PublicPlayerCard data={data} />;
+  return (
+    <PublicPlayerCard
+      data={data}
+      forceUnlockMoment={forceUnlockMoment}
+      forceUnlockKey={forceUnlockKey}
+    />
+  );
 }

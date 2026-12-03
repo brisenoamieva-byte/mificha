@@ -2,6 +2,10 @@ import { calculateAge, getPositionLabel } from "@/lib/dashboard-utils";
 import { DEMO_FICHA_PREVIEW } from "@/lib/demo-ficha-preview";
 import { computeSeasonSummary } from "@/lib/ficha-content";
 import { cracksCallout, CRACKS_ACHIEVEMENT_KEY } from "@/lib/cracks-insignia";
+import {
+  GPH_DIAGNOSIS_ACHIEVEMENT_KEY,
+  gphDiagnosisDetail,
+} from "@/lib/gph-diagnosis-insignia";
 import { getAchievementDefinition } from "@/lib/player-achievements";
 import { computeParticipationBreakdown } from "@/lib/player-visual-profile";
 import {
@@ -228,7 +232,9 @@ export function buildPublicFichaDocument(data: PublicPlayerData): FichaDocumentM
         const detail =
           item.achievement_key === CRACKS_ACHIEVEMENT_KEY
             ? cracksCallout(player.id)
-            : null;
+            : item.achievement_key === GPH_DIAGNOSIS_ACHIEVEMENT_KEY
+              ? gphDiagnosisDetail(data.gph)
+              : null;
         return {
           key: item.achievement_key,
           title: definition.title,

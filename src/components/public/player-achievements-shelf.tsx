@@ -2,6 +2,12 @@ import Link from "next/link";
 import { Share2, Trophy } from "lucide-react";
 import { AchievementBadge } from "@/components/ui/achievement-badge";
 import { cracksCallout, CRACKS_ACHIEVEMENT_KEY } from "@/lib/cracks-insignia";
+import {
+  GPH_DIAGNOSIS_ACHIEVEMENT_KEY,
+  GPH_DIAGNOSIS_FACT,
+  gphDiagnosisDetail,
+} from "@/lib/gph-diagnosis-insignia";
+import type { PublicGphSummary } from "@/lib/gph-player-link";
 import { buildAchievementShareUrl } from "@/lib/share-ficha";
 
 import type { PublicPlayerAchievement } from "@/lib/public-player";
@@ -10,12 +16,14 @@ interface PlayerAchievementsShelfProps {
   slug: string;
   playerId?: string;
   achievements: PublicPlayerAchievement[];
+  gph?: PublicGphSummary | null;
 }
 
 export function PlayerAchievementsShelf({
   slug,
   playerId,
   achievements,
+  gph = null,
 }: PlayerAchievementsShelfProps) {
   if (achievements.length === 0) {
     return null;
@@ -47,7 +55,11 @@ export function PlayerAchievementsShelf({
                     ]
                       .filter(Boolean)
                       .join(" ")
-                  : undefined
+                  : achievement.achievement_key === GPH_DIAGNOSIS_ACHIEVEMENT_KEY
+                    ? [GPH_DIAGNOSIS_FACT, gphDiagnosisDetail(gph)]
+                        .filter(Boolean)
+                        .join(" · ")
+                    : undefined
               }
               compact
               className="group-hover:ring-2 group-hover:ring-amber-200"

@@ -19,6 +19,13 @@ export const ACHIEVEMENT_DEFINITIONS: Record<string, AchievementDefinition> = {
     rarity: "epic",
     emoji: "C",
   },
+  gph_diagnostico: {
+    key: "gph_diagnostico",
+    title: "Diagnóstico GPH",
+    description: "Diagnóstico GPH completado y registrado en su ficha.",
+    rarity: "rare",
+    emoji: "G",
+  },
   first_match: {
     key: "first_match",
     title: "Primera titularidad",

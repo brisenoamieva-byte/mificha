@@ -10,7 +10,12 @@ import { PlayerCategoryBadge } from "@/components/ui/player-category-badge";
 import { PlayerPortraitImage } from "@/components/ui/player-portrait-image";
 import { BrandWordmark } from "@/components/ui/brand-wordmark";
 import { CracksMedal } from "@/components/ui/cracks-medal";
+import { GphDiagnosisMedal } from "@/components/ui/gph-diagnosis-medal";
 import { CRACKS_ACHIEVEMENT_KEY } from "@/lib/cracks-insignia";
+import {
+  GPH_DIAGNOSIS_ACHIEVEMENT_KEY,
+  GPH_DIAGNOSIS_FACT,
+} from "@/lib/gph-diagnosis-insignia";
 import { FICHA_COPY, computeSeasonSummary } from "@/lib/ficha-content";
 import type { FichaDocumentModel } from "@/lib/ficha-document-model";
 import { cn } from "@/lib/utils";
@@ -51,9 +56,15 @@ export function FichaDocument({
 
   const showSeason =
     (model.seasonStats?.total_matches ?? 0) > 0 || (model.seasonStats?.total_minutes ?? 0) > 0;
-  const cracks = model.achievements.filter((item) => item.key === CRACKS_ACHIEVEMENT_KEY);
+  const featuredKeys = new Set([
+    CRACKS_ACHIEVEMENT_KEY,
+    GPH_DIAGNOSIS_ACHIEVEMENT_KEY,
+  ]);
+  const featuredAchievements = model.achievements.filter((item) =>
+    featuredKeys.has(item.key),
+  );
   const otherAchievements = model.achievements.filter(
-    (item) => item.key !== CRACKS_ACHIEVEMENT_KEY,
+    (item) => !featuredKeys.has(item.key),
   );
 
   return (
@@ -206,18 +217,24 @@ export function FichaDocument({
         ) : null}
       </div>
 
-      {!isHero && cracks.length > 0
-        ? cracks.map((item) => (
+      {!isHero && featuredAchievements.length > 0
+        ? featuredAchievements.map((item) => (
             <section
               key={item.key}
               className="flex items-center gap-3 border-b border-mf-border-subtle px-4 py-3 sm:px-5"
             >
-              <CracksMedal size={76} />
+              {item.key === CRACKS_ACHIEVEMENT_KEY ? (
+                <CracksMedal size={76} />
+              ) : (
+                <GphDiagnosisMedal size={76} />
+              )}
               <div className="min-w-0">
                 <SectionLabel>{FICHA_COPY.insignias}</SectionLabel>
                 <p className="mt-1 text-sm font-semibold text-mf-text">{item.title}</p>
                 <p className="text-xs text-mf-text-secondary">
-                  Elegido para otra etapa
+                  {item.key === CRACKS_ACHIEVEMENT_KEY
+                    ? "Elegido para otra etapa"
+                    : GPH_DIAGNOSIS_FACT}
                 </p>
                 {item.detail ? (
                   <p className="mt-0.5 text-xs font-medium text-mf-text">{item.detail}</p>

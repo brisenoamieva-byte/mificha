@@ -7,6 +7,7 @@ import { FichaDocument } from "@/components/ficha/ficha-document";
 import { BrandLogoLink } from "@/components/ui/brand-logo";
 import { DiagnosisHireCard } from "@/components/public/diagnosis-hire-card";
 import { GphPublicStrip } from "@/components/public/gph-public-strip";
+import { AchievementUnlockMoment } from "@/components/public/achievement-unlock-moment";
 import { PlayerAchievementsShelf } from "@/components/public/player-achievements-shelf";
 import { PlayerVideoGallery } from "@/components/public/player-video-gallery";
 import { ProfileViewTracker } from "@/components/public/profile-view-tracker";
@@ -17,9 +18,16 @@ import { buildPublicPlayerUrl } from "@/lib/player-utils";
 
 interface PublicPlayerCardProps {
   data: PublicPlayerData;
+  /** Forzar el momento de insignia (prueba local). */
+  forceUnlockMoment?: boolean;
+  forceUnlockKey?: string | null;
 }
 
-export function PublicPlayerCard({ data }: PublicPlayerCardProps) {
+export function PublicPlayerCard({
+  data,
+  forceUnlockMoment = false,
+  forceUnlockKey = null,
+}: PublicPlayerCardProps) {
   const { player, history, achievements, promoVideos, gph } = data;
   const [copied, setCopied] = useState(false);
 
@@ -43,6 +51,16 @@ export function PublicPlayerCard({ data }: PublicPlayerCardProps) {
   return (
     <div className="min-h-dvh bg-mf-canvas px-4 py-8 mf-page-bottom sm:px-6">
       <ProfileViewTracker slug={player.slug} />
+      <AchievementUnlockMoment
+        playerId={player.id}
+        slug={player.slug}
+        firstName={player.first_name}
+        lastName={player.last_name}
+        achievementKeys={achievements.map((item) => item.achievement_key)}
+        gph={gph}
+        force={forceUnlockMoment}
+        forceKey={forceUnlockKey}
+      />
       <div className="mx-auto w-full max-w-[780px]">
         <div className="mb-5 flex justify-center">
           <BrandLogoLink size="sm" />
@@ -91,6 +109,7 @@ export function PublicPlayerCard({ data }: PublicPlayerCardProps) {
             slug={player.slug}
             playerId={player.id}
             achievements={achievements}
+            gph={gph}
           />
 
           {history.length > 0 ? (

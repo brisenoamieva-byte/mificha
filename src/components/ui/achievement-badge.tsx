@@ -1,5 +1,7 @@
 import { CracksMedal } from "@/components/ui/cracks-medal";
+import { GphDiagnosisMedal } from "@/components/ui/gph-diagnosis-medal";
 import { CRACKS_ACHIEVEMENT_KEY } from "@/lib/cracks-insignia";
+import { GPH_DIAGNOSIS_ACHIEVEMENT_KEY } from "@/lib/gph-diagnosis-insignia";
 import { cn } from "@/lib/utils";
 import {
   getAchievementDefinition,
@@ -44,6 +46,25 @@ export function AchievementBadge({
         )}
       >
         <CracksMedal size={compact ? 64 : 84} />
+        <div className="min-w-0">
+          <p className="text-base font-semibold text-mf-text">{resolvedTitle}</p>
+          {resolvedDescription ? (
+            <p className="mt-1 text-xs leading-5 text-slate-600">{resolvedDescription}</p>
+          ) : null}
+        </div>
+      </div>
+    );
+  }
+
+  if (achievementKey === GPH_DIAGNOSIS_ACHIEVEMENT_KEY) {
+    return (
+      <div
+        className={cn(
+          "flex items-center gap-3 rounded-2xl border border-orange-200 bg-white px-3 py-3 text-left",
+          className,
+        )}
+      >
+        <GphDiagnosisMedal size={compact ? 64 : 84} />
         <div className="min-w-0">
           <p className="text-base font-semibold text-mf-text">{resolvedTitle}</p>
           {resolvedDescription ? (
