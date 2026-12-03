@@ -1,13 +1,16 @@
+import { verifiedClubCallsForPlayer } from "@/lib/club-call-insignia";
+
 /** Insignia Cracks: el visor los pasó a una etapa siguiente. No se calcula con goles. */
 export const CRACKS_ACHIEVEMENT_KEY = "cracks_elegido";
 
 export const CRACKS_MEDAL_SRC = "/brand/insignia-cracks.png";
 
+export const CRACKS_FACT = "Elegido para otra etapa";
+
 /**
- * Solo fichas cuya coincidencia de nombre es única.
- * Valentino García Cerón no tiene ficha. Marcelo Alvarado es otro jugador.
- * Jesús Adrián Rodríguez Medellín (2015) es Cracks; Gus no anotó club ni fase,
- * así que la ficha dice solo “Elegido para otra etapa”.
+ * Solo coincidencias seguras.
+ * Si el jugador ya tiene insignias de club, no repetimos la lista aquí:
+ * los clubes viven en sus propias medallas.
  */
 const CRACKS_CALLOUTS: Record<string, string> = {
   "430fe337-3d89-49dc-bc77-d8216a897d7b": "Pachuca · fase 2",
@@ -19,5 +22,6 @@ const CRACKS_CALLOUTS: Record<string, string> = {
 
 export function cracksCallout(playerId: string | null | undefined) {
   if (!playerId) return null;
+  if (verifiedClubCallsForPlayer(playerId).length > 0) return null;
   return CRACKS_CALLOUTS[playerId] ?? null;
 }

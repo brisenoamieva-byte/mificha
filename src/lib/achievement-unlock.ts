@@ -3,7 +3,11 @@ import {
   clubCallFromAchievementKey,
   isClubCallAchievementKey,
 } from "@/lib/club-call-insignia";
-import { cracksCallout, CRACKS_ACHIEVEMENT_KEY } from "@/lib/cracks-insignia";
+import {
+  cracksCallout,
+  CRACKS_ACHIEVEMENT_KEY,
+  CRACKS_FACT,
+} from "@/lib/cracks-insignia";
 import {
   GPH_DIAGNOSIS_ACHIEVEMENT_KEY,
   GPH_DIAGNOSIS_FACT,
@@ -67,7 +71,7 @@ export function buildAchievementUnlockPayload(options: {
           : null;
   const fact =
     options.achievementKey === CRACKS_ACHIEVEMENT_KEY
-      ? "Elegido para otra etapa"
+      ? CRACKS_FACT
       : options.achievementKey === GPH_DIAGNOSIS_ACHIEVEMENT_KEY
         ? GPH_DIAGNOSIS_FACT
         : club

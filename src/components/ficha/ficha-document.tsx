@@ -12,15 +12,9 @@ import { BrandWordmark } from "@/components/ui/brand-wordmark";
 import { ClubCallMedal } from "@/components/ui/club-call-medal";
 import { CracksMedal } from "@/components/ui/cracks-medal";
 import { GphDiagnosisMedal } from "@/components/ui/gph-diagnosis-medal";
-import {
-  clubCallFromAchievementKey,
-  isClubCallAchievementKey,
-} from "@/lib/club-call-insignia";
-import { CRACKS_ACHIEVEMENT_KEY } from "@/lib/cracks-insignia";
-import {
-  GPH_DIAGNOSIS_ACHIEVEMENT_KEY,
-  GPH_DIAGNOSIS_FACT,
-} from "@/lib/gph-diagnosis-insignia";
+import { isClubCallAchievementKey } from "@/lib/club-call-insignia";
+import { CRACKS_ACHIEVEMENT_KEY, CRACKS_FACT } from "@/lib/cracks-insignia";
+import { GPH_DIAGNOSIS_ACHIEVEMENT_KEY } from "@/lib/gph-diagnosis-insignia";
 import { FICHA_COPY, computeSeasonSummary } from "@/lib/ficha-content";
 import type { FichaDocumentModel } from "@/lib/ficha-document-model";
 import { cn } from "@/lib/utils";
@@ -224,37 +218,51 @@ export function FichaDocument({
         ) : null}
       </div>
 
-      {!isHero && featuredAchievements.length > 0
-        ? featuredAchievements.map((item) => (
-            <section
-              key={item.key}
-              className="flex items-center gap-3 border-b border-mf-border-subtle px-4 py-3 sm:px-5"
-            >
-              {item.key === CRACKS_ACHIEVEMENT_KEY ? (
-                <CracksMedal size={76} />
-              ) : item.key === GPH_DIAGNOSIS_ACHIEVEMENT_KEY ? (
-                <GphDiagnosisMedal size={76} />
-              ) : (
-                <ClubCallMedal achievementKey={item.key} size={76} />
-              )}
-              <div className="min-w-0">
-                <SectionLabel>{FICHA_COPY.insignias}</SectionLabel>
-                <p className="mt-1 text-sm font-semibold text-mf-text">{item.title}</p>
-                <p className="text-xs text-mf-text-secondary">
-                  {item.key === CRACKS_ACHIEVEMENT_KEY
-                    ? "Elegido para otra etapa"
-                    : item.key === GPH_DIAGNOSIS_ACHIEVEMENT_KEY
-                      ? GPH_DIAGNOSIS_FACT
-                      : (clubCallFromAchievementKey(item.key)?.fact ??
-                        "Convocatoria verificada")}
-                </p>
-                {item.detail ? (
-                  <p className="mt-0.5 text-xs font-medium text-mf-text">{item.detail}</p>
-                ) : null}
-              </div>
-            </section>
-          ))
-        : null}
+      {!isHero && featuredAchievements.length > 0 ? (
+        <section className="border-b border-mf-border-subtle px-4 py-3 sm:px-5">
+          <SectionLabel>{FICHA_COPY.insignias}</SectionLabel>
+          <div className="mt-2 flex flex-wrap gap-3">
+            {featuredAchievements.map((item) => {
+              const isClub = isClubCallAchievementKey(item.key);
+              // La medalla ya lleva el nombre; abajo solo el dato útil.
+              const caption =
+                item.key === CRACKS_ACHIEVEMENT_KEY
+                  ? CRACKS_FACT
+                  : item.key === GPH_DIAGNOSIS_ACHIEVEMENT_KEY
+                    ? (item.detail ?? "Completado")
+                    : (item.detail ?? "Convocatoria");
+              return (
+                <div
+                  key={item.key}
+                  className="flex w-[76px] flex-col items-center text-center sm:w-[84px]"
+                  title={item.title}
+                >
+                  {item.key === CRACKS_ACHIEVEMENT_KEY ? (
+                    <CracksMedal size={72} />
+                  ) : item.key === GPH_DIAGNOSIS_ACHIEVEMENT_KEY ? (
+                    <GphDiagnosisMedal size={72} />
+                  ) : (
+                    <ClubCallMedal achievementKey={item.key} size={72} />
+                  )}
+                  {!isClub ? (
+                    <p className="mt-1.5 text-[11px] font-semibold leading-tight text-mf-text">
+                      {item.title}
+                    </p>
+                  ) : null}
+                  <p
+                    className={cn(
+                      "text-[10px] leading-tight text-mf-text-secondary",
+                      isClub ? "mt-1.5 font-medium text-mf-text" : "mt-0.5",
+                    )}
+                  >
+                    {caption}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
 
       {showSeason ? <FichaSeasonBlock stats={model.seasonStats} summary={summary} compact /> : null}
 

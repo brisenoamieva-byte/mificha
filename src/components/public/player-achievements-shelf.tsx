@@ -3,13 +3,11 @@ import { Share2, Trophy } from "lucide-react";
 import { AchievementBadge } from "@/components/ui/achievement-badge";
 import {
   clubCallDetailForPlayer,
-  clubCallFromAchievementKey,
   isClubCallAchievementKey,
 } from "@/lib/club-call-insignia";
-import { cracksCallout, CRACKS_ACHIEVEMENT_KEY } from "@/lib/cracks-insignia";
+import { CRACKS_ACHIEVEMENT_KEY, CRACKS_FACT } from "@/lib/cracks-insignia";
 import {
   GPH_DIAGNOSIS_ACHIEVEMENT_KEY,
-  GPH_DIAGNOSIS_FACT,
   gphDiagnosisDetail,
 } from "@/lib/gph-diagnosis-insignia";
 import type { PublicGphSummary } from "@/lib/gph-player-link";
@@ -22,6 +20,21 @@ interface PlayerAchievementsShelfProps {
   playerId?: string;
   achievements: PublicPlayerAchievement[];
   gph?: PublicGphSummary | null;
+}
+
+function shelfDescription(
+  key: string,
+  playerId: string | undefined,
+  gph: PublicGphSummary | null,
+) {
+  if (key === CRACKS_ACHIEVEMENT_KEY) return CRACKS_FACT;
+  if (key === GPH_DIAGNOSIS_ACHIEVEMENT_KEY) {
+    return gphDiagnosisDetail(gph) ?? "Completado";
+  }
+  if (isClubCallAchievementKey(key)) {
+    return clubCallDetailForPlayer(playerId, key) ?? "Convocatoria";
+  }
+  return undefined;
 }
 
 export function PlayerAchievementsShelf({
@@ -41,9 +54,9 @@ export function PlayerAchievementsShelf({
         <h2 className="text-lg font-semibold text-mf-text">Insignias verificadas</h2>
       </div>
       <p className="mt-2 text-sm text-mf-text-secondary">
-        Toca una insignia para compartir su tarjeta.
+        Toca una para compartirla.
       </p>
-      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {achievements.map((achievement) => (
           <Link
             key={`${achievement.achievement_key}-${achievement.unlocked_at}`}
@@ -52,37 +65,17 @@ export function PlayerAchievementsShelf({
           >
             <AchievementBadge
               achievementKey={achievement.achievement_key}
-              description={
-                achievement.achievement_key === CRACKS_ACHIEVEMENT_KEY
-                  ? [
-                      "Elegido por los visores para una etapa siguiente.",
-                      cracksCallout(playerId),
-                    ]
-                      .filter(Boolean)
-                      .join(" ")
-                  : achievement.achievement_key === GPH_DIAGNOSIS_ACHIEVEMENT_KEY
-                    ? [GPH_DIAGNOSIS_FACT, gphDiagnosisDetail(gph)]
-                        .filter(Boolean)
-                        .join(" · ")
-                    : isClubCallAchievementKey(achievement.achievement_key)
-                      ? [
-                          clubCallFromAchievementKey(achievement.achievement_key)
-                            ?.fact,
-                          clubCallDetailForPlayer(
-                            playerId,
-                            achievement.achievement_key,
-                          ),
-                        ]
-                          .filter(Boolean)
-                          .join(" · ")
-                      : undefined
-              }
+              description={shelfDescription(
+                achievement.achievement_key,
+                playerId,
+                gph,
+              )}
               compact
               className="group-hover:ring-2 group-hover:ring-amber-200"
             />
             <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 opacity-0 transition group-hover:opacity-100">
               <Share2 className="h-3 w-3" />
-              Compartir tarjeta
+              Compartir
             </span>
           </Link>
         ))}

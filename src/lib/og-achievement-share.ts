@@ -5,6 +5,7 @@ import {
 import {
   cracksCallout,
   CRACKS_ACHIEVEMENT_KEY,
+  CRACKS_FACT,
   CRACKS_MEDAL_SRC,
 } from "@/lib/cracks-insignia";
 import {
@@ -82,7 +83,7 @@ export function buildOgAchievementSharePayload(
   const club = clubCallFromAchievementKey(achievementKey);
 
   if (achievementKey === CRACKS_ACHIEVEMENT_KEY) {
-    fact = "Elegido para otra etapa";
+    fact = CRACKS_FACT;
     detail = cracksCallout(player.id);
     medalPublicPath = CRACKS_MEDAL_SRC;
     accent = "#e11d2e";

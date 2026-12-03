@@ -81,15 +81,26 @@ export function AchievementBadge({
     return (
       <div
         className={cn(
-          "flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-3 py-3 text-left",
+          "rounded-2xl border border-slate-200 bg-white px-3 py-3",
+          compact ? "flex flex-col items-center text-center" : "flex items-center gap-3 text-left",
           className,
         )}
       >
-        <ClubCallMedal achievementKey={achievementKey} size={compact ? 64 : 84} />
-        <div className="min-w-0">
-          <p className="text-base font-semibold text-mf-text">{resolvedTitle}</p>
+        <ClubCallMedal achievementKey={achievementKey} size={compact ? 72 : 84} />
+        <div className={cn("min-w-0", compact && "mt-2")}>
+          {!compact ? (
+            <p className="text-base font-semibold text-mf-text">{resolvedTitle}</p>
+          ) : null}
           {resolvedDescription ? (
-            <p className="mt-1 text-xs leading-5 text-slate-600">{resolvedDescription}</p>
+            <p
+              className={cn(
+                "text-xs leading-5 text-slate-600",
+                !compact && "mt-1",
+                compact && "font-medium text-mf-text",
+              )}
+            >
+              {resolvedDescription}
+            </p>
           ) : null}
         </div>
       </div>
