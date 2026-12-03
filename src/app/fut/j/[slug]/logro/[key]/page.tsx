@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     data.player.birth_date,
   );
   const pageUrl = buildAchievementShareUrl(slug, key);
-  const description = `${payload.achievementTitle} · ${payload.achievementDescription}`;
+  const description = [payload.fact, payload.detail].filter(Boolean).join(" · ");
   const ogImageAlt = buildOgAchievementImageAlt(payload);
 
   return {
@@ -86,16 +86,22 @@ export default async function AchievementSharePage({ params }: PageProps) {
     notFound();
   }
 
+  const payload = buildOgAchievementSharePayload(data, key);
+  if (!payload) {
+    notFound();
+  }
+
   const title = getProtectedProfileTitle(
     data.player.first_name,
     data.player.last_name,
     data.player.birth_date,
   );
+  const description = [payload.fact, payload.detail].filter(Boolean).join(" · ");
 
   return (
     <main className="mx-auto flex min-h-screen max-w-lg flex-col justify-center gap-6 px-4 py-12">
       <div className="text-center">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-700">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-amber-700">
           Insignia verificada
         </p>
         <h1 className="mt-2 text-2xl font-bold text-slate-900">{title}</h1>
@@ -107,7 +113,7 @@ export default async function AchievementSharePage({ params }: PageProps) {
       <AchievementBadge
         achievementKey={achievement.key}
         title={achievement.title}
-        description={achievement.description}
+        description={description}
         rarity={achievement.rarity}
         emoji={achievement.emoji}
         highlight

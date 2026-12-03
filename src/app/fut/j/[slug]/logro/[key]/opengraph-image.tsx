@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { buildOgAchievementSharePayload } from "@/lib/og-achievement-share";
 import { getAchievementDefinition } from "@/lib/player-achievements";
@@ -40,6 +42,12 @@ function fallbackImage(message: string) {
   );
 }
 
+async function loadPublicPngDataUrl(publicPath: string) {
+  const relative = publicPath.replace(/^\//, "");
+  const bytes = await readFile(join(process.cwd(), "public", relative));
+  return `data:image/png;base64,${bytes.toString("base64")}`;
+}
+
 export default async function Image({
   params,
 }: {
@@ -62,6 +70,10 @@ export default async function Image({
     if (!payload) {
       return fallbackImage("Logro no disponible");
     }
+
+    const medalSrc = payload.medalPublicPath
+      ? await loadPublicPngDataUrl(payload.medalPublicPath)
+      : null;
 
     return new ImageResponse(
       (
@@ -118,33 +130,53 @@ export default async function Image({
                 color: payload.accent,
               }}
             >
-              Stats oficiales
+              {payload.chipLabel}
             </div>
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 36 }}>
-            <div
-              style={{
-                width: 140,
-                height: 140,
-                borderRadius: 32,
-                border: `3px solid ${payload.accent}`,
-                background: "rgba(0,0,0,0.28)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 72,
-              }}
-            >
-              {payload.emoji}
-            </div>
+            {medalSrc ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={medalSrc}
+                width={180}
+                height={180}
+                alt=""
+                style={{
+                  width: 180,
+                  height: 180,
+                  objectFit: "contain",
+                }}
+              />
+            ) : (
+              <div
+                style={{
+                  width: 140,
+                  height: 140,
+                  borderRadius: 32,
+                  border: `3px solid ${payload.accent}`,
+                  background: "rgba(0,0,0,0.28)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 72,
+                }}
+              >
+                {payload.emoji}
+              </div>
+            )}
             <div style={{ display: "flex", flexDirection: "column", gap: 10, flex: 1 }}>
               <div style={{ fontSize: 56, fontWeight: 800, lineHeight: 1.05 }}>
                 {payload.achievementTitle}
               </div>
-              <div style={{ fontSize: 26, opacity: 0.78, lineHeight: 1.35 }}>
-                {payload.achievementDescription}
+              <div style={{ fontSize: 28, opacity: 0.9, lineHeight: 1.3, fontWeight: 600 }}>
+                {payload.fact}
               </div>
+              {payload.detail ? (
+                <div style={{ fontSize: 22, opacity: 0.72, lineHeight: 1.35 }}>
+                  {payload.detail}
+                </div>
+              ) : null}
             </div>
           </div>
 
