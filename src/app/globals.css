@@ -304,6 +304,39 @@ body {
     transform: scale(1) rotate(0deg);
   }
 
+  .mf-unlock-burst-piece {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    width: 8px;
+    height: 12px;
+    border-radius: 2px;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    animation: mf-unlock-burst 1.15s cubic-bezier(0.15, 0.8, 0.2, 1) forwards;
+    animation-delay: var(--d, 0s);
+  }
+
+  .mf-unlock-burst-piece-wide {
+    width: 10px;
+    height: 6px;
+  }
+
+  @keyframes mf-unlock-burst {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.4) rotate(0deg);
+    }
+    12% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y)))
+        scale(1) rotate(var(--r));
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .mf-marquee-track {
       animation: none;
@@ -321,6 +354,11 @@ body {
       opacity: 1;
       transform: none;
       transition: none;
+    }
+
+    .mf-unlock-burst,
+    .mf-unlock-burst-piece {
+      display: none;
     }
   }
 }

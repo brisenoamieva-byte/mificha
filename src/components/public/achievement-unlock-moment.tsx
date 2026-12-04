@@ -5,6 +5,7 @@ import { ClubCallMedal } from "@/components/ui/club-call-medal";
 import { CracksMedal } from "@/components/ui/cracks-medal";
 import { GphDiagnosisMedal } from "@/components/ui/gph-diagnosis-medal";
 import { AchievementBadge } from "@/components/ui/achievement-badge";
+import { UnlockConfettiBurst } from "@/components/public/unlock-confetti-burst";
 import { isClubCallAchievementKey } from "@/lib/club-call-insignia";
 import { CRACKS_ACHIEVEMENT_KEY } from "@/lib/cracks-insignia";
 import { GPH_DIAGNOSIS_ACHIEVEMENT_KEY } from "@/lib/gph-diagnosis-insignia";
@@ -140,18 +141,19 @@ export function AchievementUnlockMoment({
     >
       <div
         className={cn(
-          "mf-unlock-card w-full max-w-md rounded-3xl bg-white px-5 pb-5 pt-8 text-center shadow-2xl sm:px-7 sm:pb-7",
+          "mf-unlock-card relative w-full max-w-md overflow-hidden rounded-3xl bg-white px-5 pb-5 pt-8 text-center shadow-2xl sm:px-7 sm:pb-7",
           entered && "mf-unlock-card-in",
         )}
         onClick={(event) => event.stopPropagation()}
       >
-        <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-mf-text-muted">
+        <UnlockConfettiBurst active={entered} />
+        <p className="relative text-[11px] font-semibold uppercase tracking-[0.18em] text-mf-text-muted">
           Insignia nueva
         </p>
 
         <div
           className={cn(
-            "mf-unlock-medal mx-auto mt-5 flex justify-center",
+            "mf-unlock-medal relative mx-auto mt-5 flex justify-center",
             entered && "mf-unlock-medal-in",
           )}
         >
@@ -174,16 +176,16 @@ export function AchievementUnlockMoment({
 
         <h2
           id="achievement-unlock-title"
-          className="mt-5 text-2xl font-bold tracking-tight text-mf-text"
+          className="relative mt-5 text-2xl font-bold tracking-tight text-mf-text"
         >
           {payload.title}
         </h2>
-        <p className="mt-2 text-sm font-semibold text-mf-text">{payload.fact}</p>
+        <p className="relative mt-2 text-sm font-semibold text-mf-text">{payload.fact}</p>
         {payload.detail ? (
-          <p className="mt-1 text-sm text-mf-text-secondary">{payload.detail}</p>
+          <p className="relative mt-1 text-sm text-mf-text-secondary">{payload.detail}</p>
         ) : null}
 
-        <div className="mt-6 flex flex-col gap-2">
+        <div className="relative mt-6 flex flex-col gap-2">
           <a
             href={payload.whatsappHref}
             target="_blank"
