@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { BadgeCheck, ShieldCheck } from "lucide-react";
 import QRCode from "react-qr-code";
 import { FichaCoachBlock, hasFichaCoachContent } from "@/components/ficha/ficha-coach-block";
@@ -221,7 +222,7 @@ export function FichaDocument({
       {!isHero && featuredAchievements.length > 0 ? (
         <section className="border-b border-mf-border-subtle px-4 py-3 sm:px-5">
           <SectionLabel>{FICHA_COPY.insignias}</SectionLabel>
-          <div className="mt-2 flex flex-wrap gap-3">
+          <div className="mt-2 flex flex-wrap gap-3 print:gap-2">
             {featuredAchievements.map((item) => {
               const isClub = isClubCallAchievementKey(item.key);
               // La medalla ya lleva el nombre; abajo solo el dato útil.
@@ -231,12 +232,8 @@ export function FichaDocument({
                   : item.key === GPH_DIAGNOSIS_ACHIEVEMENT_KEY
                     ? (item.detail ?? "Completado")
                     : (item.detail ?? "Convocatoria");
-              return (
-                <div
-                  key={item.key}
-                  className="flex w-[76px] flex-col items-center text-center sm:w-[84px]"
-                  title={item.title}
-                >
+              const body = (
+                <>
                   {item.key === CRACKS_ACHIEVEMENT_KEY ? (
                     <CracksMedal size={72} />
                   ) : item.key === GPH_DIAGNOSIS_ACHIEVEMENT_KEY ? (
@@ -257,10 +254,34 @@ export function FichaDocument({
                   >
                     {caption}
                   </p>
+                </>
+              );
+              const className =
+                "flex w-[76px] flex-col items-center text-center sm:w-[84px]";
+              if (model.playerSlug && !model.isDemo) {
+                return (
+                  <Link
+                    key={item.key}
+                    href={`/fut/j/${model.playerSlug}/logro/${item.key}`}
+                    className={cn(className, "rounded-lg transition hover:opacity-90")}
+                    title={`Compartir ${item.title}`}
+                  >
+                    {body}
+                  </Link>
+                );
+              }
+              return (
+                <div key={item.key} className={className} title={item.title}>
+                  {body}
                 </div>
               );
             })}
           </div>
+          {model.playerSlug && !model.isDemo ? (
+            <p className="mt-2 text-[10px] text-mf-text-muted print:hidden">
+              Toca una insignia para compartirla.
+            </p>
+          ) : null}
         </section>
       ) : null}
 

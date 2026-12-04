@@ -80,6 +80,8 @@ export interface FichaDocumentModel {
     notes?: string | null;
   };
   achievements: FichaDocumentAchievement[];
+  /** Para enlazar cada insignia a su tarjeta compartible. */
+  playerSlug?: string | null;
   showVerified: boolean;
   showConsent: boolean;
   showGph?: boolean;
@@ -156,6 +158,7 @@ export function buildDemoFichaDocument(): FichaDocumentModel {
       notes: demo.coachNotes,
     },
     achievements: [...demo.achievements],
+    playerSlug: demo.slug,
     showVerified: true,
     showConsent: true,
     showGph: true,
@@ -249,6 +252,7 @@ export function buildPublicFichaDocument(data: PublicPlayerData): FichaDocumentM
         };
       })
       .filter((item): item is FichaDocumentAchievement => item != null),
+    playerSlug: player.slug,
     showVerified: player.is_public,
     showConsent: Boolean(player.public_consent_at),
     showGph: Boolean(data.gph),

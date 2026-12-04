@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ClubCallMedal } from "@/components/ui/club-call-medal";
 import { CracksMedal } from "@/components/ui/cracks-medal";
 import { GphDiagnosisMedal } from "@/components/ui/gph-diagnosis-medal";
@@ -22,6 +23,71 @@ interface AchievementBadgeProps {
   className?: string;
 }
 
+function SpecialMedalFrame({
+  borderClass,
+  compact,
+  className,
+  medal,
+  title,
+  description,
+  hideTitle,
+}: {
+  borderClass: string;
+  compact: boolean;
+  className?: string;
+  medal: ReactNode;
+  title: string;
+  description?: string;
+  hideTitle?: boolean;
+}) {
+  if (compact) {
+    return (
+      <div
+        className={cn(
+          "flex h-full min-h-[132px] flex-col items-center justify-center rounded-2xl border bg-white px-2.5 py-3 text-center",
+          borderClass,
+          className,
+        )}
+      >
+        {medal}
+        {!hideTitle ? (
+          <p className="mt-2 text-[13px] font-semibold leading-tight text-mf-text">
+            {title}
+          </p>
+        ) : null}
+        {description ? (
+          <p
+            className={cn(
+              "text-[11px] leading-snug text-slate-600",
+              hideTitle ? "mt-2 font-medium text-mf-text" : "mt-1",
+            )}
+          >
+            {description}
+          </p>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={cn(
+        "flex items-center gap-3 rounded-2xl border bg-white px-3 py-3 text-left",
+        borderClass,
+        className,
+      )}
+    >
+      {medal}
+      <div className="min-w-0">
+        <p className="text-base font-semibold text-mf-text">{title}</p>
+        {description ? (
+          <p className="mt-1 text-xs leading-5 text-slate-600">{description}</p>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
 export function AchievementBadge({
   achievementKey,
   title,
@@ -38,72 +104,47 @@ export function AchievementBadge({
   const resolvedRarity = rarity ?? definition?.rarity ?? "common";
   const resolvedEmoji = emoji ?? definition?.emoji ?? "🏅";
   const styles = RARITY_STYLES[resolvedRarity];
+  const medalSize = compact ? 64 : 84;
 
   if (achievementKey === CRACKS_ACHIEVEMENT_KEY) {
     return (
-      <div
-        className={cn(
-          "flex items-center gap-3 rounded-2xl border border-red-200 bg-white px-3 py-3 text-left",
-          className,
-        )}
-      >
-        <CracksMedal size={compact ? 64 : 84} />
-        <div className="min-w-0">
-          <p className="text-base font-semibold text-mf-text">{resolvedTitle}</p>
-          {resolvedDescription ? (
-            <p className="mt-1 text-xs leading-5 text-slate-600">{resolvedDescription}</p>
-          ) : null}
-        </div>
-      </div>
+      <SpecialMedalFrame
+        borderClass="border-red-200"
+        compact={compact}
+        className={className}
+        medal={<CracksMedal size={medalSize} />}
+        title={resolvedTitle}
+        description={resolvedDescription}
+      />
     );
   }
 
   if (achievementKey === GPH_DIAGNOSIS_ACHIEVEMENT_KEY) {
     return (
-      <div
-        className={cn(
-          "flex items-center gap-3 rounded-2xl border border-orange-200 bg-white px-3 py-3 text-left",
-          className,
-        )}
-      >
-        <GphDiagnosisMedal size={compact ? 64 : 84} />
-        <div className="min-w-0">
-          <p className="text-base font-semibold text-mf-text">{resolvedTitle}</p>
-          {resolvedDescription ? (
-            <p className="mt-1 text-xs leading-5 text-slate-600">{resolvedDescription}</p>
-          ) : null}
-        </div>
-      </div>
+      <SpecialMedalFrame
+        borderClass="border-orange-200"
+        compact={compact}
+        className={className}
+        medal={<GphDiagnosisMedal size={medalSize} />}
+        title={resolvedTitle}
+        description={resolvedDescription}
+      />
     );
   }
 
   if (isClubCallAchievementKey(achievementKey)) {
     return (
-      <div
-        className={cn(
-          "rounded-2xl border border-slate-200 bg-white px-3 py-3",
-          compact ? "flex flex-col items-center text-center" : "flex items-center gap-3 text-left",
-          className,
-        )}
-      >
-        <ClubCallMedal achievementKey={achievementKey} size={compact ? 72 : 84} />
-        <div className={cn("min-w-0", compact && "mt-2")}>
-          {!compact ? (
-            <p className="text-base font-semibold text-mf-text">{resolvedTitle}</p>
-          ) : null}
-          {resolvedDescription ? (
-            <p
-              className={cn(
-                "text-xs leading-5 text-slate-600",
-                !compact && "mt-1",
-                compact && "font-medium text-mf-text",
-              )}
-            >
-              {resolvedDescription}
-            </p>
-          ) : null}
-        </div>
-      </div>
+      <SpecialMedalFrame
+        borderClass="border-slate-200"
+        compact={compact}
+        className={className}
+        medal={
+          <ClubCallMedal achievementKey={achievementKey} size={medalSize} />
+        }
+        title={resolvedTitle}
+        description={resolvedDescription}
+        hideTitle={compact}
+      />
     );
   }
 
@@ -114,7 +155,7 @@ export function AchievementBadge({
         styles.border,
         styles.bg,
         highlight && `shadow-lg ${styles.glow}`,
-        compact ? "py-2" : "py-3",
+        compact ? "flex h-full min-h-[132px] flex-col justify-center py-2" : "py-3",
         className,
       )}
     >

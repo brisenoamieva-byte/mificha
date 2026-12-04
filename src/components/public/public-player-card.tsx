@@ -8,7 +8,6 @@ import { BrandLogoLink } from "@/components/ui/brand-logo";
 import { DiagnosisHireCard } from "@/components/public/diagnosis-hire-card";
 import { GphPublicStrip } from "@/components/public/gph-public-strip";
 import { AchievementUnlockMoment } from "@/components/public/achievement-unlock-moment";
-import { PlayerAchievementsShelf } from "@/components/public/player-achievements-shelf";
 import { PlayerVideoGallery } from "@/components/public/player-video-gallery";
 import { ProfileViewTracker } from "@/components/public/profile-view-tracker";
 import { buildPublicFichaDocument } from "@/lib/ficha-document-model";
@@ -105,13 +104,6 @@ export function PublicPlayerCard({
         </div>
 
         <div className="print:hidden">
-          <PlayerAchievementsShelf
-            slug={player.slug}
-            playerId={player.id}
-            achievements={achievements}
-            gph={gph}
-          />
-
           {history.length > 0 ? (
             <section className="mt-6 rounded-xl border border-mf-border bg-white px-5 py-6 sm:px-6">
               <h2 className="text-lg font-semibold text-mf-text">Historial</h2>

@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { PlayerPosition } from "@/types/database";
+import { verifiedClubCallsForPlayer } from "@/lib/club-call-insignia";
 import { locationMatches } from "@/lib/mexico-locations";
 import { fetchLatestGphScoresByPlayerId } from "@/lib/gph-player-link";
 import { signPlayerPhotoUrl } from "@/lib/supabase-admin";
@@ -100,6 +101,8 @@ export interface DirectoryPlayer {
   has_gph_evaluation?: boolean;
   /** Insignia Cracks: elegido para una etapa siguiente. */
   has_cracks?: boolean;
+  /** Convocatorias de club verificadas (orden de medal strip en Explorar). */
+  club_calls?: Array<"pachuca" | "chivas" | "santos" | "tigres">;
   /** Última calificación global GPH (1–5), si existe. */
   gph_global_score?: number | null;
   /** academy = plantel certificado; tutor = ficha armada por el tutor */
@@ -372,6 +375,9 @@ export async function fetchPublicDirectory(options?: {
                 : null,
           has_gph_evaluation: Boolean(player.id && gphScores.has(player.id)),
           has_cracks: Boolean(player.id && cracksIds.has(player.id)),
+          club_calls: verifiedClubCallsForPlayer(player.id).map(
+            (call) => call.clubKey,
+          ),
           gph_global_score:
             player.id && gphScores.has(player.id)
               ? (gphScores.get(player.id) ?? null)

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Share2, Trophy } from "lucide-react";
+import { Trophy } from "lucide-react";
 import { AchievementBadge } from "@/components/ui/achievement-badge";
 import {
   clubCallDetailForPlayer,
@@ -56,12 +56,13 @@ export function PlayerAchievementsShelf({
       <p className="mt-2 text-sm text-mf-text-secondary">
         Toca una para compartirla.
       </p>
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="mt-5 grid grid-cols-2 items-stretch gap-3 sm:grid-cols-3">
         {achievements.map((achievement) => (
           <Link
             key={`${achievement.achievement_key}-${achievement.unlocked_at}`}
             href={buildAchievementShareUrl(slug, achievement.achievement_key)}
-            className="group block rounded-2xl transition hover:-translate-y-0.5 hover:shadow-md"
+            className="group block h-full rounded-2xl transition hover:-translate-y-0.5 hover:shadow-md"
+            title="Compartir insignia"
           >
             <AchievementBadge
               achievementKey={achievement.achievement_key}
@@ -73,10 +74,6 @@ export function PlayerAchievementsShelf({
               compact
               className="group-hover:ring-2 group-hover:ring-amber-200"
             />
-            <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 opacity-0 transition group-hover:opacity-100">
-              <Share2 className="h-3 w-3" />
-              Compartir
-            </span>
           </Link>
         ))}
       </div>

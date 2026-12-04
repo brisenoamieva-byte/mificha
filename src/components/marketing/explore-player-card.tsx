@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Film, Lock, MapPin, ShieldCheck } from "lucide-react";
+import { ClubCallMedal } from "@/components/ui/club-call-medal";
 import { CracksMedal } from "@/components/ui/cracks-medal";
 import { GphDiagnosisMedal } from "@/components/ui/gph-diagnosis-medal";
 import { GphEvaluationBadge } from "@/components/ui/gph-evaluation-badge";
@@ -14,6 +15,22 @@ import type { DirectoryPlayer } from "@/lib/public-directory";
 import { CURRENT_SEASON_LABEL } from "@/lib/marketing-season";
 import { formatPublicLockedNameParts } from "@/lib/privacy";
 import { cn } from "@/lib/utils";
+
+const EXPLORE_MEDAL_LIMIT = 5;
+
+function exploreMedals(player: DirectoryPlayer | ExploreDemoPlayer) {
+  const medals: Array<
+    | { kind: "club"; clubKey: "pachuca" | "chivas" | "santos" | "tigres" }
+    | { kind: "cracks" }
+    | { kind: "gph" }
+  > = [];
+  for (const clubKey of player.club_calls ?? []) {
+    medals.push({ kind: "club", clubKey });
+  }
+  if (player.has_cracks) medals.push({ kind: "cracks" });
+  if (player.has_gph_evaluation) medals.push({ kind: "gph" });
+  return medals;
+}
 
 type ExplorePlayerCardProps = {
   player: DirectoryPlayer | ExploreDemoPlayer;
@@ -51,6 +68,9 @@ export function ExplorePlayerCard({
   const location = [player.academies?.city, player.academies?.state]
     .filter(Boolean)
     .join(", ");
+  const medals = exploreMedals(player);
+  const shownMedals = medals.slice(0, EXPLORE_MEDAL_LIMIT);
+  const extraMedals = medals.length - shownMedals.length;
 
   return (
     <Link
@@ -156,16 +176,26 @@ export function ExplorePlayerCard({
               Verificada
             </span>
           )}
-          {player.has_cracks ? (
-            <span className="inline-flex items-center gap-1 font-semibold text-mf-text">
-              <CracksMedal size={28} />
-              Cracks
-            </span>
-          ) : null}
-          {player.has_gph_evaluation ? (
-            <span className="inline-flex items-center gap-1 font-semibold text-mf-text">
-              <GphDiagnosisMedal size={28} />
-              Diagnóstico
+          {shownMedals.length > 0 ? (
+            <span className="inline-flex items-center gap-1" aria-label="Insignias">
+              {shownMedals.map((medal) =>
+                medal.kind === "club" ? (
+                  <ClubCallMedal
+                    key={medal.clubKey}
+                    clubKey={medal.clubKey}
+                    size={26}
+                  />
+                ) : medal.kind === "cracks" ? (
+                  <CracksMedal key="cracks" size={26} />
+                ) : (
+                  <GphDiagnosisMedal key="gph" size={26} />
+                ),
+              )}
+              {extraMedals > 0 ? (
+                <span className="text-[10px] font-semibold text-mf-text-muted">
+                  +{extraMedals}
+                </span>
+              ) : null}
             </span>
           ) : null}
           {unlocked && player.has_gph_evaluation ? (
