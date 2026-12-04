@@ -288,7 +288,7 @@ export async function fetchPublicDirectory(options?: {
         },
       ),
       fetch(
-        `${url}/rest/v1/players?is_public=eq.true&is_discoverable=eq.true&public_consent_at=not.is.null&select=id,slug,first_name,last_name,birth_date,position,passport_score,photo_url,video_url,academies(name,city,state,slug,is_certified)&order=passport_score.desc&limit=500`,
+        `${url}/rest/v1/players?is_public=eq.true&is_discoverable=eq.true&public_consent_at=not.is.null&select=id,slug,first_name,last_name,birth_date,position,passport_score,photo_url,video_url,academies(name,city,state,slug,is_certified)&order=created_at.desc&limit=500`,
         {
           headers: {
             apikey: key,
@@ -307,7 +307,7 @@ export async function fetchPublicDirectory(options?: {
       playersJson = await playersResponse.json();
     } else if (playersResponse.status === 400) {
       const retry = await fetch(
-        `${url}/rest/v1/players?is_public=eq.true&is_discoverable=eq.true&public_consent_at=not.is.null&select=id,slug,first_name,last_name,birth_date,position,passport_score,photo_url,academies(name,city,state,slug,is_certified)&order=passport_score.desc&limit=500`,
+        `${url}/rest/v1/players?is_public=eq.true&is_discoverable=eq.true&public_consent_at=not.is.null&select=id,slug,first_name,last_name,birth_date,position,passport_score,photo_url,academies(name,city,state,slug,is_certified)&order=created_at.desc&limit=500`,
         {
           headers: {
             apikey: key,

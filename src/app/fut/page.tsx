@@ -66,12 +66,13 @@ export default async function Home() {
   ]);
 
   const academySlugs = new Set(directoryBase.players.map((player) => player.slug));
+  const { shuffleExplorePlayers } = await import("@/lib/explore-shuffle");
   const fullDirectory = {
     ...directoryBase,
-    players: [
+    players: shuffleExplorePlayers([
       ...directoryBase.players,
       ...tutorPlayers.filter((player) => !academySlugs.has(player.slug)),
-    ],
+    ]),
   };
   const directory = access.unlocked
     ? fullDirectory

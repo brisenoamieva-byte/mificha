@@ -70,10 +70,11 @@ export default async function ExplorarPage({
   ]);
 
   const academySlugs = new Set(data.players.map((player) => player.slug));
-  const mergedPlayers = [
+  const { shuffleExplorePlayers } = await import("@/lib/explore-shuffle");
+  const mergedPlayers = shuffleExplorePlayers([
     ...data.players,
     ...tutorPlayers.filter((player) => !academySlugs.has(player.slug)),
-  ];
+  ]);
   const fullDirectory = { ...data, players: mergedPlayers };
   const directory = access.unlocked
     ? fullDirectory
