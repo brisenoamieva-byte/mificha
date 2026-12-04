@@ -17,8 +17,11 @@ const PHOTO_SIZES: Record<
 > = {
   /** Panel derecho del OG 1200×630 (2×). */
   og: { width: 840, height: 1260 },
-  /** Full-bleed 9:16 para historia (2× suave). */
-  story: { width: 1080, height: 1920 },
+  /**
+   * Tarjeta 4:5 dentro de la historia 9:16.
+   * No forzar 9:16 full-bleed: en fotos de cancha (landscape) corta al niño.
+   */
+  story: { width: 1080, height: 1350 },
 };
 
 /** Portada del tutor (signed URL cruda). Solo servidor. */
@@ -55,7 +58,11 @@ export async function orientPhotoForOg(
     const input = Buffer.from(await res.arrayBuffer());
     const { width, height } = PHOTO_SIZES[variant];
 
-    const positions = ["attention", "entropy", "centre"] as const;
+    // En historia: north primero (cara/arriba). "attention" a veces se clava en el arco.
+    const positions =
+      variant === "story"
+        ? (["north", "attention", "entropy", "centre"] as const)
+        : (["attention", "entropy", "north", "centre"] as const);
     let lastError: unknown = null;
 
     for (const position of positions) {
