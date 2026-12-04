@@ -263,13 +263,18 @@ Al pasar a `published`:
 
 ## 7. Derivación de minutos (Fase 1 simple)
 
-- Titular sin cambio de salida: `90`  
-- Titular sustituido en minuto `M`: `M`  
-- Suplente entra en `M`: `90 - M`  
-- Expulsado en `M`: minutos hasta `M`  
-- Si no hubo cambios registrados: todos los titulares `90`, banca `0`  
+Se acumulan **tramos en cancha** (no un único overwrite):
+
+- Titular sin salida: `90`
+- Titular sustituido en `M`: `M`
+- Suplente entra en `M`: `90 - M`
+- Expulsado en `M`: minutos **desde que entró** hasta `M` (si era suplente, no el minuto absoluto)
+- Sin eventos: titulares `90`, banca `0`
 
 Documentar en UI: “Minutos estimados por alineación/cambios”.
+
+**Partido jugado (temporada):** fila `match_stats` con `minutes_played > 0` en partido `completed`.  
+**Goles/90:** requiere ≥ 90' acumulados en la temporada.
 
 ---
 

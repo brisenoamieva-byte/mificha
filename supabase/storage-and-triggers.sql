@@ -50,7 +50,10 @@ declare
   totals record;
 begin
   select
-    count(distinct ms.match_id)::integer as total_matches,
+    -- Partido jugado = tiempo en cancha > 0' en partido completed.
+    count(distinct ms.match_id) filter (
+      where ms.minutes_played > 0
+    )::integer as total_matches,
     coalesce(sum(ms.goals), 0)::integer as total_goals,
     coalesce(sum(ms.assists), 0)::integer as total_assists,
     coalesce(sum(ms.minutes_played), 0)::integer as total_minutes,
@@ -60,7 +63,8 @@ begin
   from public.match_stats ms
   join public.matches m on m.id = ms.match_id
   where ms.player_id = p_player_id
-    and m.season_id = p_season_id;
+    and m.season_id = p_season_id
+    and m.status = 'completed';
 
   insert into public.player_season_stats (
     player_id,

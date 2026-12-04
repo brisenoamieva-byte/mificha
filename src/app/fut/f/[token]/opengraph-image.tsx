@@ -84,7 +84,7 @@ export default async function Image({
     const { buildOgTutorSharePayloadWithPhoto } = await import(
       "@/lib/og-tutor-share-image"
     );
-    const payload = await buildOgTutorSharePayloadWithPhoto(admin, child);
+    const payload = await buildOgTutorSharePayloadWithPhoto(admin, child, "og");
     const chips = [
       payload.position,
       payload.category,
@@ -223,8 +223,7 @@ export default async function Image({
                 style={{
                   width: 420,
                   height: 630,
-                  objectFit: "cover",
-                  objectPosition: "center top",
+                  objectFit: "fill",
                 }}
               />
               <div

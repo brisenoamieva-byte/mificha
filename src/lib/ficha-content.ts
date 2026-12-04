@@ -1,3 +1,4 @@
+import { computeSeasonRates } from "@/lib/player-rate-stats";
 import type { PlayerSeasonStat } from "@/types/database";
 
 /** Textos estándar de la ficha — lenguaje claro, sin jerga interna. */
@@ -5,7 +6,7 @@ export const FICHA_COPY = {
   documentTitle: "Ficha de jugador",
   seasonTitle: "Temporada en torneo",
   seasonHint:
-    "Partidos, goles y minutos registrados por el organizador del torneo en cada jornada.",
+    "Partidos y minutos con tiempo en cancha (>0'). Goles/90 con al menos 90' acumulados.",
   lastMatch: "Último partido",
   role: "Rol en el equipo",
   coachEval: "Evaluación del entrenador",
@@ -25,6 +26,8 @@ export interface SeasonSummary {
   avgMinutesPerMatch: number;
   goalsPer90: number;
   assistsPer90: number;
+  goalsPerMinute: number;
+  hasRateSample: boolean;
 }
 
 export function computeSeasonSummary(
@@ -47,22 +50,24 @@ export function computeSeasonSummary(
     total_red_cards: 0,
   };
 
-  const matches = safe.total_matches;
-  const nineties = safe.total_minutes / 90;
+  const rates = computeSeasonRates({
+    goals: safe.total_goals,
+    assists: safe.total_assists,
+    minutes: safe.total_minutes,
+    matches: safe.total_matches,
+  });
 
   return {
-    matches,
+    matches: safe.total_matches,
     goals: safe.total_goals,
     assists: safe.total_assists,
     minutes: safe.total_minutes,
     yellowCards: safe.total_yellow_cards,
     redCards: safe.total_red_cards,
-    avgMinutesPerMatch: matches > 0 ? Math.round(safe.total_minutes / matches) : 0,
-    goalsPer90: nineties > 0 ? roundRate(safe.total_goals / nineties) : 0,
-    assistsPer90: nineties > 0 ? roundRate(safe.total_assists / nineties) : 0,
+    avgMinutesPerMatch: rates.avgMinutesPerMatch,
+    goalsPer90: rates.goalsPer90,
+    assistsPer90: rates.assistsPer90,
+    goalsPerMinute: rates.goalsPerMinute,
+    hasRateSample: rates.hasRateSample,
   };
-}
-
-function roundRate(value: number) {
-  return Math.round(value * 100) / 100;
 }

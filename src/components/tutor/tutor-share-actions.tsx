@@ -163,11 +163,11 @@ export function TutorShareActions({
           type="button"
           onClick={() => void downloadImage()}
           disabled={downloading}
-          title="Guarda la imagen para pegarla en tu historia de Instagram o WhatsApp."
+          title="Baja la tarjeta vertical (foto + stats + código) para tu historia de Instagram o WhatsApp."
           className="inline-flex items-center justify-center gap-2 rounded-lg bg-mf-gph px-3.5 py-2 text-sm font-semibold text-white hover:bg-[#163f70] disabled:opacity-60"
         >
           <Download className="h-4 w-4" />
-          {downloading ? "Guardando…" : "Guardar imagen"}
+          {downloading ? "Guardando…" : "Guardar para historia"}
         </button>
         <button
           type="button"
@@ -190,8 +190,9 @@ export function TutorShareActions({
       </div>
 
       <p className="text-xs leading-5 text-mf-text-muted">
-        La imagen es para tu historia. Si mandas el link, WhatsApp ya muestra la
-        portada sola. El PDF tiene la ficha completa.
+        “Guardar para historia” baja una imagen vertical lista para Instagram o
+        estado de WhatsApp. Si mandas el link, WhatsApp muestra la portada sola.
+        El PDF es la ficha completa.
       </p>
 
       <div className="border-t border-mf-border/80 pt-3 text-sm">

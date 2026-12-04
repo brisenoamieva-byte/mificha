@@ -2,15 +2,21 @@ import { ImageResponse } from "next/og";
 import { peekTutorChildByShareToken } from "@/lib/tutor-family";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 
-/** Tarjeta vertical 9:16 para Stories / Reels (no es OG horizontal). */
+/** Tarjeta vertical 9:16 para Stories / estado de WhatsApp. */
 export const runtime = "nodejs";
 export const preferredRegion = ["iad1", "sfo1"];
 
 const size = { width: 1080, height: 1920 };
 
-function BrandMark() {
+function BrandMark({ light = false }: { light?: boolean }) {
   return (
-    <span style={{ display: "flex", fontSize: 36 }}>
+    <span
+      style={{
+        display: "flex",
+        fontSize: 34,
+        color: light ? "#FFFFFF" : undefined,
+      }}
+    >
       <span style={{ fontWeight: 400 }}>Mi</span>
       <span style={{ fontWeight: 700 }}>Ficha</span>
     </span>
@@ -32,7 +38,7 @@ function FallbackCard() {
         fontFamily: "system-ui, sans-serif",
       }}
     >
-      <BrandMark />
+      <BrandMark light />
       <p style={{ fontSize: 36, marginTop: 24, opacity: 0.75 }}>Mi ficha</p>
     </div>
   );
@@ -60,13 +66,15 @@ export async function GET(
     const { buildOgTutorSharePayloadWithPhoto } = await import(
       "@/lib/og-tutor-share-image"
     );
-    const payload = await buildOgTutorSharePayloadWithPhoto(admin, child);
-    const chips = [
-      payload.position,
-      payload.category,
-      payload.club,
-      ...payload.detailChips,
-    ].filter(Boolean) as string[];
+    const payload = await buildOgTutorSharePayloadWithPhoto(
+      admin,
+      child,
+      "story",
+    );
+    const metaLine = [payload.position, payload.category]
+      .filter(Boolean)
+      .join(" · ");
+    const clubLine = payload.club || null;
     const hasPhoto = Boolean(payload.photoUrl);
 
     return new ImageResponse(
@@ -77,191 +85,178 @@ export async function GET(
             height: "100%",
             display: "flex",
             flexDirection: "column",
-            background:
-              "linear-gradient(165deg, #06101c 0%, #0F2D52 48%, #1B4F8C 100%)",
+            position: "relative",
+            background: hasPhoto
+              ? "#0B1A2E"
+              : "linear-gradient(165deg, #06101c 0%, #0F2D52 48%, #1B4F8C 100%)",
             color: "white",
             fontFamily: "system-ui, sans-serif",
-            padding: 64,
           }}
         >
+          {hasPhoto ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={payload.photoUrl!}
+              width={1080}
+              height={1920}
+              alt=""
+              style={{
+                position: "absolute",
+                left: 0,
+                top: 0,
+                width: 1080,
+                height: 1920,
+                objectFit: "fill",
+              }}
+            />
+          ) : null}
+
+          {/* Velos para leer texto sin matar la foto */}
           <div
             style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
+              position: "absolute",
+              left: 0,
+              top: 0,
+              width: 1080,
+              height: 420,
+              background:
+                "linear-gradient(180deg, rgba(6,16,28,0.72) 0%, rgba(6,16,28,0) 100%)",
             }}
-          >
-            <BrandMark />
-            <div
-              style={{
-                borderRadius: 999,
-                border: "1px solid rgba(167, 243, 208, 0.45)",
-                background: "rgba(52, 211, 153, 0.14)",
-                padding: "12px 22px",
-                fontSize: 24,
-                fontWeight: 700,
-                color: "#A7F3D0",
-              }}
-            >
-              Mi ficha
-            </div>
-          </div>
+          />
+          <div
+            style={{
+              position: "absolute",
+              left: 0,
+              bottom: 0,
+              width: 1080,
+              height: 780,
+              background:
+                "linear-gradient(0deg, rgba(6,16,28,0.92) 0%, rgba(6,16,28,0.55) 55%, rgba(6,16,28,0) 100%)",
+            }}
+          />
 
           <div
             style={{
-              flex: 1,
+              position: "relative",
               display: "flex",
               flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 36,
-              marginTop: 40,
-              marginBottom: 40,
+              justifyContent: "space-between",
+              width: "100%",
+              height: "100%",
+              padding: "64px 56px 72px",
             }}
           >
-            {hasPhoto ? (
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <BrandMark light />
               <div
                 style={{
-                  width: 520,
-                  height: 650,
-                  borderRadius: 36,
-                  overflow: "hidden",
-                  border: "3px solid rgba(255,255,255,0.18)",
-                  display: "flex",
-                }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={payload.photoUrl!}
-                  width={520}
-                  height={650}
-                  alt=""
-                  style={{
-                    width: 520,
-                    height: 650,
-                    objectFit: "cover",
-                    objectPosition: "center top",
-                  }}
-                />
-              </div>
-            ) : (
-              <div
-                style={{
-                  width: 280,
-                  height: 280,
-                  borderRadius: 40,
-                  background: "rgba(52, 211, 153, 0.14)",
-                  border: "2px solid rgba(52, 211, 153, 0.45)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: 96,
+                  borderRadius: 999,
+                  border: "1px solid rgba(167, 243, 208, 0.5)",
+                  background: "rgba(6,16,28,0.45)",
+                  padding: "12px 22px",
+                  fontSize: 24,
                   fontWeight: 700,
-                  color: "#6EE7B7",
+                  color: "#A7F3D0",
                 }}
               >
-                {payload.initials}
+                Para tu historia
               </div>
-            )}
+            </div>
 
             <div
               style={{
                 display: "flex",
                 flexDirection: "column",
-                alignItems: "center",
-                gap: 18,
-                textAlign: "center",
+                gap: 22,
               }}
             >
               <div
                 style={{
-                  fontSize: 72,
-                  fontWeight: 700,
-                  lineHeight: 1.05,
-                  textAlign: "center",
+                  fontSize: 78,
+                  fontWeight: 800,
+                  lineHeight: 1.02,
+                  letterSpacing: "-0.02em",
                 }}
               >
                 {payload.title}
               </div>
-              {chips.length > 0 ? (
-                <div
-                  style={{
-                    display: "flex",
-                    flexWrap: "wrap",
-                    gap: 12,
-                    justifyContent: "center",
-                  }}
-                >
-                  {chips.slice(0, 4).map((chip) => (
-                    <div
-                      key={chip}
-                      style={{
-                        display: "flex",
-                        borderRadius: 999,
-                        border: "1px solid rgba(255,255,255,0.18)",
-                        background: "rgba(255,255,255,0.08)",
-                        padding: "10px 20px",
-                        fontSize: 26,
-                        fontWeight: 600,
-                      }}
-                    >
-                      {chip}
-                    </div>
-                  ))}
+
+              {metaLine ? (
+                <div style={{ fontSize: 34, fontWeight: 600, opacity: 0.92 }}>
+                  {metaLine}
                 </div>
               ) : null}
+
+              {clubLine ? (
+                <div style={{ fontSize: 28, opacity: 0.78 }}>{clubLine}</div>
+              ) : null}
+
               {payload.statsLine ? (
                 <div
                   style={{
                     display: "flex",
-                    borderRadius: 20,
-                    border: "1px solid rgba(52, 211, 153, 0.4)",
-                    background: "rgba(52, 211, 153, 0.14)",
-                    padding: "16px 28px",
-                    fontSize: 34,
+                    alignSelf: "flex-start",
+                    borderRadius: 22,
+                    border: "1px solid rgba(52, 211, 153, 0.45)",
+                    background: "rgba(52, 211, 153, 0.18)",
+                    padding: "18px 28px",
+                    fontSize: 36,
                     fontWeight: 700,
                     color: "#A7F3D0",
                   }}
                 >
                   {payload.statsLine}
                 </div>
-              ) : null}
-            </div>
-          </div>
+              ) : (
+                <div style={{ fontSize: 28, opacity: 0.72 }}>
+                  Ficha en un solo lugar
+                </div>
+              )}
 
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "flex-end",
-            }}
-          >
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              <div style={{ fontSize: 26, opacity: 0.7 }}>mificha.mx</div>
-              <div style={{ fontSize: 22, opacity: 0.55 }}>Ármate la tuya</div>
-            </div>
-            {payload.publicCode ? (
               <div
                 style={{
-                  borderRadius: 18,
-                  border: "1px solid rgba(255,255,255,0.16)",
-                  background: "rgba(0,0,0,0.28)",
-                  padding: "16px 26px",
-                  fontSize: 34,
-                  fontWeight: 700,
-                  letterSpacing: "0.08em",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "flex-end",
+                  marginTop: 18,
                 }}
               >
-                {payload.publicCode}
+                <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                  <div style={{ fontSize: 26, opacity: 0.72 }}>mificha.mx</div>
+                  <div style={{ fontSize: 24, opacity: 0.58 }}>
+                    Ármate la tuya gratis
+                  </div>
+                </div>
+                {payload.publicCode ? (
+                  <div
+                    style={{
+                      borderRadius: 20,
+                      border: "1px solid rgba(255,255,255,0.22)",
+                      background: "rgba(0,0,0,0.42)",
+                      padding: "18px 28px",
+                      fontSize: 36,
+                      fontWeight: 700,
+                      letterSpacing: "0.06em",
+                    }}
+                  >
+                    {payload.publicCode}
+                  </div>
+                ) : null}
               </div>
-            ) : null}
+            </div>
           </div>
         </div>
       ),
       {
         ...size,
         headers: {
-          "Cache-Control": "public, max-age=300, stale-while-revalidate=3600",
+          "Cache-Control": "public, max-age=60, stale-while-revalidate=600",
           "Content-Type": "image/png",
         },
       },

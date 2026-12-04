@@ -130,7 +130,8 @@ export function FamilyOrdersAdmin() {
           <h2 className="text-lg font-semibold text-mf-text">Diagnósticos</h2>
           <p className="mt-1 text-sm text-mf-text-secondary">
             Se listan todos. Solo los del {formatDay(ledger.cutoff)} en adelante entran al
-            reparto. Seguimiento/revaloración no generan otros $600: el año ya va en la
+            reparto. Seguimiento/revaloración no generan otro{" "}
+            {formatMxn(FAMILY_PRODUCTS.diagnosis.mifichaShareMxn)}: el año ya va en la
             evaluación de {FAMILY_PRODUCTS.diagnosis.priceLabel}.
           </p>
         </div>

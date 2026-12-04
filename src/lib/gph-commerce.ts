@@ -76,8 +76,11 @@ export const GPH_PARTNERSHIP = {
   gphBrand: "GPH",
   platformOperator: "José Ricardo Briseño Amieva",
   platformBrand: "MiFicha",
-  /** Lo que cobra MiFicha (Ricardo) por cada venta de estos SKUs. */
-  mifichaShareMxn: 600,
+  /**
+   * Parte MiFicha en el Pase/diagnóstico (promo apoyo GPH).
+   * Antes $600; bajamos a $300 para que Gus se quede con más.
+   */
+  mifichaShareMxn: 300,
 } as const;
 
 export type FamilySku = "diagnosis" | "membership";
@@ -132,7 +135,7 @@ export const FAMILY_PRODUCTS = {
     ],
     includesMembershipDays: 365,
     mifichaShareMxn: GPH_PARTNERSHIP.mifichaShareMxn,
-    /** Resto del cobro promocional para GPH (2030 − 600). */
+    /** Resto del cobro promocional para GPH (2030 − 300). */
     gphShareMxn: DIAGNOSIS_PROMO.priceMxn - GPH_PARTNERSHIP.mifichaShareMxn,
   },
   membership: {
@@ -145,7 +148,8 @@ export const FAMILY_PRODUCTS = {
     description:
       "Seguimiento digital, avisos de visorías de Primera, convocatorias curadas, eventos con descuento y 1 ciclo de especialización al mes. Sin evaluación.",
     includesMembershipDays: 365,
-    mifichaShareMxn: GPH_PARTNERSHIP.mifichaShareMxn,
+    /** Membresía sola (si se reactiva): split 50/50, no usa el apoyo del diagnóstico. */
+    mifichaShareMxn: 600,
     gphShareMxn: 600,
   },
 } as const;

@@ -152,55 +152,93 @@ export interface ActaTimedEventLike {
   voided_at?: string | null;
 }
 
+const MINUTE_EVENT_PRIORITY: Partial<Record<ActaEventType, number>> = {
+  red_card: 0,
+  second_yellow: 0,
+  sub_out: 1,
+  sub_in: 2,
+};
+
 /**
- * Minutos estimados Fase 1: titulares 90' salvo salida/roja; banca 0 salvo entrada.
+ * Minutos estimados Fase 1 por tramos en cancha.
+ * Titular entra en 0'; suplente al `sub_in`; sale en `sub_out` / roja / final.
+ * Corrige el caso suplente + roja (antes usaba el minuto absoluto del partido).
  */
 export function estimateMinutesFromLineup(
   lineups: ActaLineupLike[],
   events: ActaTimedEventLike[],
   matchMinutes = ACTA_DEFAULT_MATCH_MINUTES,
 ): Map<string, number> {
-  const active = events.filter((event) => !event.voided_at);
-  const minutes = new Map<string, number>();
+  type PitchState = { enteredAt: number | null; accrued: number };
+  const state = new Map<string, PitchState>();
+  const result = new Map<string, number>();
 
   for (const row of lineups) {
-    minutes.set(row.id, row.role === "starter" ? matchMinutes : 0);
+    state.set(row.id, {
+      enteredAt: row.role === "starter" ? 0 : null,
+      accrued: 0,
+    });
   }
 
-  const subOuts = active
-    .filter((event) => event.event_type === "sub_out" && event.lineup_id)
-    .sort((a, b) => a.minute - b.minute);
+  const clampMinute = (minute: number) =>
+    Math.max(0, Math.min(matchMinutes, Math.floor(Number(minute) || 0)));
 
-  for (const event of subOuts) {
+  const leavePitch = (lineupId: string, minute: number) => {
+    const row = state.get(lineupId);
+    if (!row || row.enteredAt == null) return;
+    row.accrued += Math.max(0, minute - row.enteredAt);
+    row.enteredAt = null;
+  };
+
+  const enterPitch = (lineupId: string, minute: number) => {
+    const row = state.get(lineupId);
+    if (!row || row.enteredAt != null) return;
+    row.enteredAt = minute;
+  };
+
+  const timed = events
+    .filter(
+      (event) =>
+        !event.voided_at &&
+        event.lineup_id &&
+        (event.event_type === "sub_in" ||
+          event.event_type === "sub_out" ||
+          event.event_type === "red_card" ||
+          event.event_type === "second_yellow"),
+    )
+    .sort((a, b) => {
+      const minuteDiff = clampMinute(a.minute) - clampMinute(b.minute);
+      if (minuteDiff !== 0) return minuteDiff;
+      return (
+        (MINUTE_EVENT_PRIORITY[a.event_type] ?? 9) -
+        (MINUTE_EVENT_PRIORITY[b.event_type] ?? 9)
+      );
+    });
+
+  for (const event of timed) {
     if (!event.lineup_id) continue;
-    minutes.set(event.lineup_id, Math.max(0, Math.min(matchMinutes, event.minute)));
+    const minute = clampMinute(event.minute);
+    if (
+      event.event_type === "sub_out" ||
+      event.event_type === "red_card" ||
+      event.event_type === "second_yellow"
+    ) {
+      leavePitch(event.lineup_id, minute);
+    }
+    if (event.event_type === "sub_in") {
+      enterPitch(event.lineup_id, minute);
+    }
   }
 
-  const subIns = active
-    .filter((event) => event.event_type === "sub_in" && event.lineup_id)
-    .sort((a, b) => a.minute - b.minute);
-
-  for (const event of subIns) {
-    if (!event.lineup_id) continue;
-    minutes.set(
-      event.lineup_id,
-      Math.max(0, matchMinutes - Math.min(matchMinutes, event.minute)),
-    );
+  for (const [lineupId, row] of state) {
+    if (row.enteredAt != null) {
+      row.accrued += Math.max(0, matchMinutes - row.enteredAt);
+      row.enteredAt = null;
+    }
+    result.set(lineupId, Math.min(matchMinutes, row.accrued));
   }
 
-  const sendOffs = active.filter(
-    (event) =>
-      (event.event_type === "red_card" || event.event_type === "second_yellow") &&
-      event.lineup_id,
-  );
-
-  for (const event of sendOffs) {
-    if (!event.lineup_id) continue;
-    const current = minutes.get(event.lineup_id) ?? 0;
-    minutes.set(event.lineup_id, Math.min(current, Math.max(0, event.minute)));
-  }
-
-  return minutes;
+  return result;
 }
 
 export interface PlayerStatAggregate {

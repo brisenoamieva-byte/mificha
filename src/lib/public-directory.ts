@@ -3,12 +3,18 @@ import type { PlayerPosition } from "@/types/database";
 import { verifiedClubCallsForPlayer } from "@/lib/club-call-insignia";
 import { locationMatches } from "@/lib/mexico-locations";
 import { fetchLatestGphScoresByPlayerId } from "@/lib/gph-player-link";
+import {
+  RATE_SAMPLE_MIN_MINUTES,
+  computeSeasonRates,
+} from "@/lib/player-rate-stats";
 import { signPlayerPhotoUrl } from "@/lib/supabase-admin";
 import {
   matchesCategoryFilter,
   parseCategoryFilter,
   type PlayerCategoryFilter,
 } from "@/lib/player-category";
+
+export { RATE_SAMPLE_MIN_MINUTES };
 
 export interface DirectoryAcademy {
   id: string;
@@ -52,9 +58,6 @@ export const EMPTY_SEASON_STATS: DirectorySeasonStats = {
   minutes: 0,
 };
 
-/** Sin al menos 90' la tasa por 90 cuenta como 0 al filtrar (evita muestras ridículas). */
-export const RATE_SAMPLE_MIN_MINUTES = 90;
-
 export type DirectorySeasonRates = {
   contributions: number;
   goalsPer90: number;
@@ -62,29 +65,20 @@ export type DirectorySeasonRates = {
   hasRateSample: boolean;
 };
 
-function roundRate(value: number) {
-  return Math.round(value * 100) / 100;
-}
-
 export function computeDirectoryRates(
   stats: DirectorySeasonStats,
 ): DirectorySeasonRates {
   const contributions = stats.goals + stats.assists;
-  const hasRateSample = stats.minutes >= RATE_SAMPLE_MIN_MINUTES;
-  if (!hasRateSample || stats.minutes <= 0) {
-    return {
-      contributions,
-      goalsPer90: 0,
-      assistsPer90: 0,
-      hasRateSample,
-    };
-  }
-  const nineties = stats.minutes / 90;
+  const rates = computeSeasonRates({
+    goals: stats.goals,
+    assists: stats.assists,
+    minutes: stats.minutes,
+  });
   return {
     contributions,
-    goalsPer90: roundRate(stats.goals / nineties),
-    assistsPer90: roundRate(stats.assists / nineties),
-    hasRateSample,
+    goalsPer90: rates.goalsPer90,
+    assistsPer90: rates.assistsPer90,
+    hasRateSample: rates.hasRateSample,
   };
 }
 
