@@ -12,6 +12,8 @@ export type ClubCallDefinition = {
   clubKey: ClubCallKey;
   achievementKey: string;
   title: string;
+  /** Iniciales tipográficas para listados chicos (Explorar). */
+  initials: string;
   medalSrc: string;
   accent: string;
   /** Hecho corto en ficha / unlock / OG. */
@@ -28,6 +30,7 @@ export const CLUB_CALL_DEFINITIONS: Record<ClubCallKey, ClubCallDefinition> = {
     clubKey: "pachuca",
     achievementKey: "club_pachuca",
     title: "Pachuca",
+    initials: "PAC",
     medalSrc: "/brand/insignia-club-pachuca.png",
     accent: "#0b3d91",
     fact: "Visoreado por Pachuca",
@@ -36,6 +39,7 @@ export const CLUB_CALL_DEFINITIONS: Record<ClubCallKey, ClubCallDefinition> = {
     clubKey: "chivas",
     achievementKey: "club_chivas",
     title: "Chivas",
+    initials: "CHI",
     medalSrc: "/brand/insignia-club-chivas.png",
     accent: "#c8102e",
     fact: "Visoreado por Chivas",
@@ -44,6 +48,7 @@ export const CLUB_CALL_DEFINITIONS: Record<ClubCallKey, ClubCallDefinition> = {
     clubKey: "santos",
     achievementKey: "club_santos",
     title: "Santos",
+    initials: "SAN",
     medalSrc: "/brand/insignia-club-santos.png",
     accent: "#006341",
     fact: "Visoreado por Santos",
@@ -52,6 +57,7 @@ export const CLUB_CALL_DEFINITIONS: Record<ClubCallKey, ClubCallDefinition> = {
     clubKey: "tigres",
     achievementKey: "club_tigres",
     title: "Tigres",
+    initials: "TIG",
     medalSrc: "/brand/insignia-club-tigres.png",
     accent: "#f7b32b",
     fact: "Visoreado por Tigres",

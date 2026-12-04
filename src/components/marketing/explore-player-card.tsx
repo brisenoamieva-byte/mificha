@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 
 /** En listado móvil: pocas, grandes. GPH va como sello de score, no medalla. */
 const EXPLORE_MEDAL_LIMIT = 3;
-const EXPLORE_MEDAL_SIZE = 40;
+const EXPLORE_MEDAL_SIZE = 44;
 
 function exploreMedals(player: DirectoryPlayer | ExploreDemoPlayer) {
   const medals: Array<
@@ -186,6 +186,7 @@ export function ExplorePlayerCard({
                     key={medal.clubKey}
                     clubKey={medal.clubKey}
                     size={EXPLORE_MEDAL_SIZE}
+                    variant="monogram"
                   />
                 ) : (
                   <CracksMedal key="cracks" size={EXPLORE_MEDAL_SIZE} />
