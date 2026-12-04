@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 function TraitBar({ label, value }: { label: string; value: number }) {
   return (
     <div className="min-w-0">
-      <div className="flex items-center justify-between gap-2 text-[10px]">
+      <div className="flex items-center justify-between gap-2 text-[12px]">
         <span className="truncate font-medium text-mf-text-secondary">{label}</span>
         <span className="shrink-0 font-semibold tabular-nums text-mf-brand">{value}</span>
       </div>
@@ -57,10 +57,10 @@ export function FichaCoachBlock({
 
   return (
     <section className={cn("border-b border-mf-border-subtle px-4 py-3 sm:px-5", className)}>
-      <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-mf-text-muted">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-mf-text-muted">
         {FICHA_COPY.coachEval}
       </p>
-      <p className="mt-0.5 text-[10px] leading-4 text-mf-text-muted">{FICHA_COPY.coachEvalHint}</p>
+      <p className="mt-0.5 text-[12px] leading-4 text-mf-text-muted">{FICHA_COPY.coachEvalHint}</p>
 
       <div className="mt-2 grid gap-3 sm:grid-cols-[92px_1fr] sm:items-start">
         <div className="flex justify-center sm:justify-start">

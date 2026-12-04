@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Film, Lock, MapPin, ShieldCheck } from "lucide-react";
 import { ClubCallMedal } from "@/components/ui/club-call-medal";
 import { CracksMedal } from "@/components/ui/cracks-medal";
-import { GphDiagnosisMedal } from "@/components/ui/gph-diagnosis-medal";
 import { GphEvaluationBadge } from "@/components/ui/gph-evaluation-badge";
 import { PlayerPortraitImage } from "@/components/ui/player-portrait-image";
 import { PlayerCategoryBadge } from "@/components/ui/player-category-badge";
@@ -16,19 +15,19 @@ import { CURRENT_SEASON_LABEL } from "@/lib/marketing-season";
 import { formatPublicLockedNameParts } from "@/lib/privacy";
 import { cn } from "@/lib/utils";
 
-const EXPLORE_MEDAL_LIMIT = 5;
+/** En listado móvil: pocas, grandes. GPH va como sello de score, no medalla. */
+const EXPLORE_MEDAL_LIMIT = 3;
+const EXPLORE_MEDAL_SIZE = 40;
 
 function exploreMedals(player: DirectoryPlayer | ExploreDemoPlayer) {
   const medals: Array<
     | { kind: "club"; clubKey: "pachuca" | "chivas" | "santos" | "tigres" }
     | { kind: "cracks" }
-    | { kind: "gph" }
   > = [];
   for (const clubKey of player.club_calls ?? []) {
     medals.push({ kind: "club", clubKey });
   }
   if (player.has_cracks) medals.push({ kind: "cracks" });
-  if (player.has_gph_evaluation) medals.push({ kind: "gph" });
   return medals;
 }
 
@@ -71,26 +70,29 @@ export function ExplorePlayerCard({
   const medals = exploreMedals(player);
   const shownMedals = medals.slice(0, EXPLORE_MEDAL_LIMIT);
   const extraMedals = medals.length - shownMedals.length;
+  const placeLabel = unlocked
+    ? (player.academies?.name ?? (isTutor ? "Por el tutor" : "Academia"))
+    : (player.academies?.city || player.academies?.state || "México");
 
   return (
     <Link
       href={href}
       className={cn(
-        "group flex gap-3 overflow-hidden rounded-xl border border-mf-border bg-white p-3 transition hover:border-mf-brand/35 hover:shadow-[0_8px_24px_-16px_rgba(15,45,82,0.25)] sm:gap-3.5 sm:p-3.5",
+        "group flex gap-3.5 overflow-hidden rounded-xl border border-mf-border bg-white p-3.5 transition hover:border-mf-brand/35 hover:shadow-[0_8px_24px_-16px_rgba(15,45,82,0.25)] sm:gap-4 sm:p-4",
         className,
       )}
     >
-      <div className="relative h-[88px] w-[68px] shrink-0 overflow-hidden rounded-lg bg-mf-canvas sm:h-[96px] sm:w-[72px]">
+      <div className="relative h-[118px] w-[90px] shrink-0 overflow-hidden rounded-lg bg-mf-canvas sm:h-[128px] sm:w-[96px]">
         {unlocked && player.photo_url ? (
           <PlayerPortraitImage
             src={player.photo_url}
             alt={`Retrato de ${fullName}`}
             fallbackLabel={`${(player.first_name?.[0] ?? "").toLocaleUpperCase("es-MX")}${(player.last_name?.[0] ?? "").toLocaleUpperCase("es-MX")}`}
             className="transition duration-300 group-hover:scale-[1.03]"
-            sizes="72px"
+            sizes="96px"
           />
         ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-1 text-sm font-semibold text-mf-text-muted">
+          <div className="flex h-full flex-col items-center justify-center gap-1 text-base font-semibold text-mf-text-muted">
             <span>
               {(player.first_name?.[0] ?? "·").toLocaleUpperCase("es-MX")}
               {(player.last_name?.[0] ?? "").toLocaleUpperCase("es-MX")}
@@ -100,12 +102,12 @@ export function ExplorePlayerCard({
         )}
 
         {demo ? (
-          <span className="absolute left-1 top-1 rounded bg-white/95 px-1 py-px text-[8px] font-semibold uppercase tracking-wide text-mf-brand shadow-sm">
+          <span className="absolute left-1 top-1 rounded bg-white/95 px-1 py-px text-[10px] font-semibold uppercase tracking-wide text-mf-brand shadow-sm">
             Ejemplo
           </span>
         ) : null}
         {!unlocked ? (
-          <span className="absolute bottom-1 left-1 rounded bg-mf-gph px-1 py-px text-[8px] font-semibold uppercase tracking-wide text-white">
+          <span className="absolute bottom-1 left-1 rounded bg-mf-gph px-1 py-px text-[10px] font-semibold uppercase tracking-wide text-white">
             Básico
           </span>
         ) : null}
@@ -114,10 +116,10 @@ export function ExplorePlayerCard({
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-semibold text-mf-text sm:text-[15px]">
+            <p className="truncate text-[15px] font-semibold leading-snug text-mf-text sm:text-base">
               {basicName}
             </p>
-            <p className="mt-0.5 text-xs text-mf-text-secondary">
+            <p className="mt-0.5 text-[13px] text-mf-text-secondary">
               {getPositionLabel(player.position)}
               {player.public_code ? (
                 <span className="font-mono text-mf-gph"> · {player.public_code}</span>
@@ -132,7 +134,7 @@ export function ExplorePlayerCard({
         </div>
 
         {showStats && stats ? (
-          <p className="mt-2 text-xs tabular-nums text-mf-text-secondary">
+          <p className="mt-2 text-[13px] tabular-nums text-mf-text-secondary">
             <span className="font-semibold text-mf-text">{stats.matches}</span> PJ
             {" · "}
             <span className="font-semibold text-mf-text">{stats.goals}</span> G
@@ -142,10 +144,10 @@ export function ExplorePlayerCard({
             <span className="font-semibold text-mf-text">{stats.minutes}</span> min
           </p>
         ) : unlocked ? (
-          <p className="mt-2 text-xs text-mf-text-muted">{CURRENT_SEASON_LABEL}</p>
+          <p className="mt-2 text-[13px] text-mf-text-muted">{CURRENT_SEASON_LABEL}</p>
         ) : (
           <p
-            className="mt-2 flex flex-wrap items-center gap-2 text-xs tabular-nums text-mf-text-muted"
+            className="mt-2 flex flex-wrap items-center gap-2 text-[13px] tabular-nums text-mf-text-muted"
             aria-label="Estadísticas bloqueadas con Explorar Pro"
           >
             <span className="inline-flex items-center gap-1 rounded bg-mf-canvas px-1.5 py-0.5 blur-[2px] select-none">
@@ -154,45 +156,43 @@ export function ExplorePlayerCard({
             <span className="inline-flex items-center gap-1 rounded bg-mf-canvas px-1.5 py-0.5 blur-[2px] select-none">
               ·· G
             </span>
-            <span className="inline-flex items-center gap-1 rounded bg-mf-canvas px-1.5 py-0.5 blur-[2px] select-none">
-              GPH
-            </span>
             <span className="inline-flex items-center gap-1 font-medium text-mf-gph">
-              <Lock className="h-3 w-3" aria-hidden />
+              <Lock className="h-3.5 w-3.5" aria-hidden />
               Explorar Pro
             </span>
           </p>
         )}
 
-        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px]">
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
           {isTutor ? (
-            <span className="inline-flex items-center gap-1 font-medium text-mf-gph">
-              <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden />
-              Ficha jugador
+            <span className="inline-flex items-center gap-1 text-[12px] font-medium text-mf-gph">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              Ficha
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
-              <ShieldCheck className="h-3 w-3 shrink-0" aria-hidden />
-              Verificada
+            <span
+              className="inline-flex items-center text-emerald-700"
+              title="Ficha verificada"
+              aria-label="Ficha verificada"
+            >
+              <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden />
             </span>
           )}
           {shownMedals.length > 0 ? (
-            <span className="inline-flex items-center gap-1" aria-label="Insignias">
+            <span className="inline-flex items-center gap-1.5" aria-label="Insignias">
               {shownMedals.map((medal) =>
                 medal.kind === "club" ? (
                   <ClubCallMedal
                     key={medal.clubKey}
                     clubKey={medal.clubKey}
-                    size={26}
+                    size={EXPLORE_MEDAL_SIZE}
                   />
-                ) : medal.kind === "cracks" ? (
-                  <CracksMedal key="cracks" size={26} />
                 ) : (
-                  <GphDiagnosisMedal key="gph" size={26} />
+                  <CracksMedal key="cracks" size={EXPLORE_MEDAL_SIZE} />
                 ),
               )}
               {extraMedals > 0 ? (
-                <span className="text-[10px] font-semibold text-mf-text-muted">
+                <span className="text-[12px] font-semibold text-mf-text-muted">
                   +{extraMedals}
                 </span>
               ) : null}
@@ -202,29 +202,33 @@ export function ExplorePlayerCard({
             <GphEvaluationBadge asSpan score={player.gph_global_score} />
           ) : null}
           {!unlocked ? (
-            <span className="inline-flex items-center gap-1 font-medium text-mf-text-muted">
-              <Lock className="h-3 w-3 shrink-0" aria-hidden />
-              Stats y contacto
+            <span className="inline-flex items-center gap-1 text-[12px] font-medium text-mf-text-muted">
+              <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              Stats
             </span>
           ) : null}
           {unlocked && player.video_url ? (
-            <span className="inline-flex items-center gap-1 font-medium text-violet-700">
-              <Film className="h-3 w-3 shrink-0" aria-hidden />
+            <span className="inline-flex items-center gap-1 text-[12px] font-medium text-violet-700">
+              <Film className="h-3.5 w-3.5 shrink-0" aria-hidden />
               Video
             </span>
           ) : null}
-          <span className="truncate text-mf-text-muted">
-            {unlocked
-              ? (player.academies?.name ?? (isTutor ? "Por el tutor" : "Academia"))
-              : (player.academies?.city || player.academies?.state || "México")}
-          </span>
-          {location ? (
-            <span className="inline-flex items-center gap-0.5 text-mf-text-muted">
-              <MapPin className="h-3 w-3 shrink-0" aria-hidden />
-              {location}
-            </span>
-          ) : null}
         </div>
+
+        <p className="mt-2 flex min-w-0 items-center gap-1 text-[12px] text-mf-text-secondary">
+          <span className="truncate">{placeLabel}</span>
+          {location ? (
+            <>
+              <span className="text-mf-text-muted" aria-hidden>
+                ·
+              </span>
+              <span className="inline-flex min-w-0 items-center gap-0.5 truncate text-mf-text-muted">
+                <MapPin className="h-3 w-3 shrink-0" aria-hidden />
+                <span className="truncate">{location}</span>
+              </span>
+            </>
+          ) : null}
+        </p>
       </div>
     </Link>
   );

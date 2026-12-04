@@ -8,7 +8,7 @@ function StatCell({ label, value }: { label: string; value: string | number }) {
       <p className="text-base font-semibold tabular-nums leading-none text-mf-text sm:text-lg">
         {value}
       </p>
-      <p className="mt-1 text-[9px] font-medium leading-tight text-mf-text-muted">{label}</p>
+      <p className="mt-1 text-[11px] font-medium leading-tight text-mf-text-muted">{label}</p>
     </div>
   );
 }
@@ -42,11 +42,11 @@ export function FichaSeasonBlock({
 
   return (
     <section className={cn("border-b border-mf-border-subtle px-4 py-3 sm:px-5", className)}>
-      <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-mf-text-muted">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-mf-text-muted">
         {FICHA_COPY.seasonTitle}
       </p>
       {!compact ? (
-        <p className="mt-0.5 text-[10px] leading-4 text-mf-text-muted">{FICHA_COPY.seasonHint}</p>
+        <p className="mt-0.5 text-[12px] leading-4 text-mf-text-muted">{FICHA_COPY.seasonHint}</p>
       ) : null}
 
       <div className="ficha-stats-row mt-2 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-mf-border-subtle bg-mf-border-subtle sm:grid-cols-6">
@@ -58,7 +58,7 @@ export function FichaSeasonBlock({
         <StatCell label="Rojas" value={summary.redCards} />
       </div>
 
-      <p className="mt-2 break-words text-[9px] tabular-nums text-mf-text-secondary sm:text-[10px]">
+      <p className="mt-2 break-words text-[12px] tabular-nums text-mf-text-secondary">
         Promedio {summary.avgMinutesPerMatch} min/partido
         {summary.goalsPer90 > 0 || summary.assistsPer90 > 0 ? (
           <>

@@ -48,7 +48,7 @@ export function PublicPlayerCard({
   }
 
   return (
-    <div className="min-h-dvh bg-mf-canvas px-4 py-8 mf-page-bottom sm:px-6">
+    <div className="min-h-dvh bg-mf-canvas px-4 py-8 pb-28 mf-page-bottom sm:px-6 sm:pb-8">
       <ProfileViewTracker slug={player.slug} />
       <AchievementUnlockMoment
         playerId={player.id}
@@ -76,7 +76,7 @@ export function PublicPlayerCard({
           <DiagnosisHireCard playerName={fullName} className="mt-4" />
         )}
 
-        <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:justify-end print:hidden">
+        <div className="mt-4 hidden flex-col gap-3 print:hidden sm:flex sm:flex-row sm:justify-end">
           <a
             href={whatsappUrl}
             target="_blank"
@@ -101,6 +101,35 @@ export function PublicPlayerCard({
             <Printer className="h-4 w-4" />
             Descargar PDF
           </button>
+        </div>
+
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-mf-border bg-white/95 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur print:hidden sm:hidden">
+          <div className="mx-auto flex max-w-[780px] gap-2">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-12 flex-1 items-center justify-center rounded-lg bg-mf-accent-dark px-3 text-sm font-semibold text-white"
+            >
+              WhatsApp
+            </a>
+            <button
+              type="button"
+              onClick={handleCopyLink}
+              className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-lg border border-mf-border bg-white px-3 text-sm font-semibold text-mf-text"
+            >
+              <Copy className="h-4 w-4" />
+              {copied ? "Copiado" : "Copiar"}
+            </button>
+            <button
+              type="button"
+              onClick={handlePrint}
+              className="demo-ficha-print-btn inline-flex min-h-12 items-center justify-center gap-1.5 rounded-lg border border-mf-border bg-white px-3 text-sm font-semibold text-mf-brand"
+            >
+              <Printer className="h-4 w-4" />
+              PDF
+            </button>
+          </div>
         </div>
 
         <div className="print:hidden">

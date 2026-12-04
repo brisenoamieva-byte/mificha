@@ -14,7 +14,7 @@ import { ClubCallMedal } from "@/components/ui/club-call-medal";
 import { CracksMedal } from "@/components/ui/cracks-medal";
 import { GphDiagnosisMedal } from "@/components/ui/gph-diagnosis-medal";
 import { isClubCallAchievementKey } from "@/lib/club-call-insignia";
-import { CRACKS_ACHIEVEMENT_KEY, CRACKS_FACT } from "@/lib/cracks-insignia";
+import { CRACKS_ACHIEVEMENT_KEY } from "@/lib/cracks-insignia";
 import { GPH_DIAGNOSIS_ACHIEVEMENT_KEY } from "@/lib/gph-diagnosis-insignia";
 import { FICHA_COPY, computeSeasonSummary } from "@/lib/ficha-content";
 import type { FichaDocumentModel } from "@/lib/ficha-document-model";
@@ -22,10 +22,20 @@ import { cn } from "@/lib/utils";
 
 function SectionLabel({ children }: { children: string }) {
   return (
-    <p className="text-[9px] font-semibold uppercase tracking-[0.14em] text-mf-text-muted">
+    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-mf-text-muted">
       {children}
     </p>
   );
+}
+
+/** Caption de 1 línea para grilla móvil pareja. */
+function featuredMedalCaption(item: {
+  key: string;
+  detail?: string | null;
+}) {
+  if (item.key === CRACKS_ACHIEVEMENT_KEY) return "Cracks";
+  if (item.key === GPH_DIAGNOSIS_ACHIEVEMENT_KEY) return "Diagnóstico";
+  return item.detail ?? "Convocatoria";
 }
 
 interface FichaDocumentProps {
@@ -91,8 +101,8 @@ export function FichaDocument({
         <BrandWordmark className="shrink-0 text-xs text-white" />
       </header>
 
-      <div className="demo-ficha-identity grid grid-cols-[96px_minmax(0,1fr)] border-b border-mf-border-subtle sm:grid-cols-[148px_minmax(0,1fr)_auto]">
-        <div className="relative row-span-2 aspect-[3/4] w-full max-h-[128px] overflow-hidden border-r border-mf-border-subtle bg-slate-100 sm:row-span-2 sm:max-h-none">
+      <div className="demo-ficha-identity grid grid-cols-[120px_minmax(0,1fr)] border-b border-mf-border-subtle sm:grid-cols-[148px_minmax(0,1fr)_auto]">
+        <div className="relative row-span-2 aspect-[3/4] w-full max-h-[168px] overflow-hidden border-r border-mf-border-subtle bg-slate-100 sm:row-span-2 sm:max-h-none">
           {model.photoSrc ? (
             model.photoIsLocal ? (
               <Image
@@ -102,7 +112,7 @@ export function FichaDocument({
                 priority={priorityPhoto}
                 className="object-cover"
                 style={{ objectPosition: "50% 18%" }}
-                sizes="(max-width: 640px) 96px, 148px"
+                sizes="(max-width: 640px) 120px, 148px"
               />
             ) : (
               <PlayerPortraitImage
@@ -110,12 +120,12 @@ export function FichaDocument({
                 alt={`Retrato de ${model.fullName}`}
                 className="object-cover"
                 objectPosition="50% 18%"
-                sizes="(max-width: 640px) 96px, 148px"
+                sizes="(max-width: 640px) 120px, 148px"
                 priority={priorityPhoto}
               />
             )
           ) : (
-            <div className="flex h-full items-center justify-center text-base font-semibold text-mf-text-muted">
+            <div className="flex h-full items-center justify-center text-lg font-semibold text-mf-text-muted">
               {model.fullName
                 .split(" ")
                 .map((part) => part[0])
@@ -149,15 +159,15 @@ export function FichaDocument({
 
           <div className={cn(model.academyLogoUrl && "pr-12 sm:pr-0")}>
             {isHero ? (
-              <p className="text-lg font-semibold leading-tight tracking-tight text-mf-text sm:text-[1.35rem]">
+              <p className="text-[1.2rem] font-semibold leading-tight tracking-tight text-mf-text sm:text-[1.35rem]">
                 {model.fullName}
               </p>
             ) : (
-              <h1 className="text-lg font-semibold leading-tight tracking-tight text-mf-text sm:text-[1.35rem]">
+              <h1 className="text-[1.2rem] font-semibold leading-tight tracking-tight text-mf-text sm:text-[1.35rem]">
                 {model.fullName}
               </h1>
             )}
-            <p className="mt-1 text-sm font-medium text-mf-text">
+            <p className="mt-1 text-[13px] font-medium text-mf-text sm:text-sm">
               {model.positionLabel}
               {model.secondaryPositionLabel
                 ? ` · también ${model.secondaryPositionLabel.toLowerCase()}`
@@ -168,30 +178,27 @@ export function FichaDocument({
             <div className="mt-2">
               <PlayerCategoryBadge birthDate={model.birthDate} />
             </div>
-            <p className="mt-1.5 text-sm text-mf-text-secondary">{model.academyName}</p>
+            <p className="mt-1.5 text-[13px] text-mf-text-secondary sm:text-sm">
+              {model.academyName}
+            </p>
             {model.metaLine ? (
-              <p className="mt-1 text-xs text-mf-text-muted">{model.metaLine}</p>
+              <p className="mt-1 text-[12px] text-mf-text-muted">{model.metaLine}</p>
             ) : null}
           </div>
         </div>
 
-        <div className="col-start-2 row-start-2 flex flex-wrap gap-1.5 self-end px-3 pb-3 sm:px-5 sm:pb-4">
+        <div className="col-start-2 row-start-2 flex flex-wrap items-center gap-1.5 self-end px-3 pb-3 sm:px-5 sm:pb-4">
           {model.showVerified ? (
-            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 ring-1 ring-emerald-200/80">
-              <BadgeCheck className="h-3 w-3" aria-hidden />
+            <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-[12px] font-semibold text-emerald-800 ring-1 ring-emerald-200/80">
+              <BadgeCheck className="h-3.5 w-3.5" aria-hidden />
               {FICHA_COPY.verified}
-            </span>
-          ) : null}
-          {model.showConsent ? (
-            <span className="rounded-md bg-mf-canvas px-2 py-0.5 text-[10px] font-medium text-mf-text-secondary ring-1 ring-mf-border-subtle">
-              {FICHA_COPY.parentalConsent}
             </span>
           ) : null}
           {model.showGph ? (
             <GphEvaluationBadge href={model.gphHref ?? undefined} />
           ) : null}
           {model.isDemo ? (
-            <span className="rounded-md bg-mf-brand-soft px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-mf-brand">
+            <span className="rounded-md bg-mf-brand-soft px-2 py-1 text-[11px] font-semibold uppercase tracking-wide text-mf-brand">
               Formato
             </span>
           ) : null}
@@ -220,50 +227,36 @@ export function FichaDocument({
       </div>
 
       {!isHero && featuredAchievements.length > 0 ? (
-        <section className="border-b border-mf-border-subtle px-4 py-3 sm:px-5">
+        <section className="border-b border-mf-border-subtle px-4 py-3.5 sm:px-5">
           <SectionLabel>{FICHA_COPY.insignias}</SectionLabel>
-          <div className="mt-2 flex flex-wrap gap-3 print:gap-2">
+          <div className="mt-2.5 grid grid-cols-3 gap-x-2 gap-y-3 sm:grid-cols-4 sm:gap-3">
             {featuredAchievements.map((item) => {
-              const isClub = isClubCallAchievementKey(item.key);
-              // La medalla ya lleva el nombre; abajo solo el dato útil.
-              const caption =
-                item.key === CRACKS_ACHIEVEMENT_KEY
-                  ? CRACKS_FACT
-                  : item.key === GPH_DIAGNOSIS_ACHIEVEMENT_KEY
-                    ? (item.detail ?? "Completado")
-                    : (item.detail ?? "Convocatoria");
+              const caption = featuredMedalCaption(item);
               const body = (
                 <>
                   {item.key === CRACKS_ACHIEVEMENT_KEY ? (
-                    <CracksMedal size={72} />
+                    <CracksMedal size={88} />
                   ) : item.key === GPH_DIAGNOSIS_ACHIEVEMENT_KEY ? (
-                    <GphDiagnosisMedal size={72} />
+                    <GphDiagnosisMedal size={88} />
                   ) : (
-                    <ClubCallMedal achievementKey={item.key} size={72} />
+                    <ClubCallMedal achievementKey={item.key} size={88} />
                   )}
-                  {!isClub ? (
-                    <p className="mt-1.5 text-[11px] font-semibold leading-tight text-mf-text">
-                      {item.title}
-                    </p>
-                  ) : null}
-                  <p
-                    className={cn(
-                      "text-[10px] leading-tight text-mf-text-secondary",
-                      isClub ? "mt-1.5 font-medium text-mf-text" : "mt-0.5",
-                    )}
-                  >
+                  <p className="mt-1.5 line-clamp-1 w-full text-[12px] font-medium leading-tight text-mf-text">
                     {caption}
                   </p>
                 </>
               );
               const className =
-                "flex w-[76px] flex-col items-center text-center sm:w-[84px]";
+                "flex min-h-[112px] flex-col items-center justify-start text-center";
               if (model.playerSlug && !model.isDemo) {
                 return (
                   <Link
                     key={item.key}
                     href={`/fut/j/${model.playerSlug}/logro/${item.key}`}
-                    className={cn(className, "rounded-lg transition hover:opacity-90")}
+                    className={cn(
+                      className,
+                      "rounded-lg p-1 transition active:bg-mf-canvas hover:opacity-90",
+                    )}
                     title={`Compartir ${item.title}`}
                   >
                     {body}
@@ -278,7 +271,7 @@ export function FichaDocument({
             })}
           </div>
           {model.playerSlug && !model.isDemo ? (
-            <p className="mt-2 text-[10px] text-mf-text-muted print:hidden">
+            <p className="mt-2.5 text-[12px] text-mf-text-secondary print:hidden">
               Toca una insignia para compartirla.
             </p>
           ) : null}
@@ -349,7 +342,7 @@ export function FichaDocument({
             {otherAchievements.map((item) => (
               <span
                 key={item.key}
-                className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-900 ring-1 ring-amber-200/80"
+                className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-1 text-[12px] font-semibold text-amber-900 ring-1 ring-amber-200/80"
               >
                 <span aria-hidden>{item.emoji}</span>
                 {item.title}
@@ -362,8 +355,10 @@ export function FichaDocument({
       {!isHero ? (
         <footer className="demo-ficha-footer border-t border-mf-border-subtle bg-mf-canvas px-4 py-3 sm:px-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-[10px] leading-4 text-mf-text-muted">
-              Ficha compartida con autorización parental.
+            <p className="text-[12px] leading-5 text-mf-text-secondary">
+              {model.showConsent
+                ? "Ficha compartida con autorización parental."
+                : "Ficha compartida en MiFicha."}
               <br className="sm:hidden" />
               <span className="break-all font-medium text-mf-brand">{model.publicUrlDisplay}</span>
             </p>
@@ -371,7 +366,7 @@ export function FichaDocument({
               <div className="rounded-md bg-white p-1.5 ring-1 ring-mf-border-subtle">
                 <QRCode value={model.publicUrlQr} size={52} />
               </div>
-              <p className="text-[10px] leading-4 text-mf-text-muted">Escanea para abrir la ficha</p>
+              <p className="text-[12px] leading-5 text-mf-text-muted">Escanea para abrir la ficha</p>
             </div>
           </div>
         </footer>
