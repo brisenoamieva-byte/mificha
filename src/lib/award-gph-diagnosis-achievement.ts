@@ -1,24 +1,27 @@
+import { awardPlayerInsignia } from "@/lib/award-player-insignia";
 import { GPH_DIAGNOSIS_ACHIEVEMENT_KEY } from "@/lib/gph-diagnosis-insignia";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-/** Otorga la insignia Diagnóstico GPH si aún no está. Idempotente. */
+/** Otorga la insignia Diagnóstico GPH si aún no está. Idempotente + aviso tutor. */
 export async function awardGphDiagnosisAchievement(
   admin: SupabaseClient,
-  options: { playerId: string; academyId: string },
+  options: { playerId: string; academyId: string; notify?: boolean },
 ) {
-  const { error } = await admin.from("player_achievements").upsert(
-    {
-      player_id: options.playerId,
-      academy_id: options.academyId,
-      achievement_key: GPH_DIAGNOSIS_ACHIEVEMENT_KEY,
-    },
-    { onConflict: "player_id,achievement_key", ignoreDuplicates: true },
-  );
+  const result = await awardPlayerInsignia(admin, {
+    playerId: options.playerId,
+    academyId: options.academyId,
+    achievementKey: GPH_DIAGNOSIS_ACHIEVEMENT_KEY,
+    notify: options.notify ?? true,
+  });
 
-  if (error && error.code !== "23505") {
-    console.warn("[gph-diagnostico] award failed", error.message);
-    return { ok: false as const, error: error.message };
+  if (!result.ok) {
+    console.warn("[gph-diagnostico] award failed", result.error);
+    return { ok: false as const, error: result.error ?? "award failed" };
   }
 
-  return { ok: true as const };
+  return {
+    ok: true as const,
+    created: result.created,
+    notified: result.notified,
+  };
 }

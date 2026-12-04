@@ -56,6 +56,103 @@ export async function sendWhatsAppMessage(
   return sendViaMetaCloud(to, request.message);
 }
 
+export type WhatsAppTemplateComponent =
+  | {
+      type: "header";
+      parameters: Array<
+        | { type: "image"; image: { link: string } | { id: string } }
+        | { type: "text"; text: string }
+      >;
+    }
+  | {
+      type: "body";
+      parameters: Array<{ type: "text"; text: string }>;
+    }
+  | {
+      type: "button";
+      sub_type: "url" | "quick_reply";
+      index: string | number;
+      parameters: Array<{ type: "text"; text: string }>;
+    };
+
+export interface WhatsAppTemplateSendRequest {
+  to: string;
+  name: string;
+  language?: string;
+  components?: WhatsAppTemplateComponent[];
+}
+
+/** Plantillas Meta Cloud (Twilio Content API no está cableado aquí). */
+export async function sendWhatsAppTemplate(
+  request: WhatsAppTemplateSendRequest,
+): Promise<WhatsAppSendResult> {
+  const provider = getWhatsAppProvider();
+  const to = normalizePhone(request.to);
+
+  if (provider === "link_only") {
+    return {
+      ok: false,
+      provider,
+      error:
+        "WhatsApp API no configurada. Agrega WHATSAPP_CLOUD_TOKEN y WHATSAPP_PHONE_NUMBER_ID.",
+    };
+  }
+
+  if (provider === "twilio") {
+    return {
+      ok: false,
+      provider,
+      error: "Plantillas WhatsApp solo con Meta Cloud API por ahora.",
+    };
+  }
+
+  const token = process.env.WHATSAPP_CLOUD_TOKEN;
+  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+  if (!token || !phoneNumberId) {
+    return { ok: false, provider: "meta", error: "Meta Cloud incompleto." };
+  }
+
+  const response = await fetch(
+    `https://graph.facebook.com/v21.0/${phoneNumberId}/messages`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        to,
+        type: "template",
+        template: {
+          name: request.name,
+          language: { code: request.language ?? "es_MX" },
+          components: request.components ?? [],
+        },
+      }),
+    },
+  );
+
+  const result = (await response.json()) as {
+    messages?: { id: string }[];
+    error?: { message?: string };
+  };
+
+  if (!response.ok) {
+    return {
+      ok: false,
+      provider: "meta",
+      error: result.error?.message ?? "Error Meta Cloud API (template)",
+    };
+  }
+
+  return {
+    ok: true,
+    provider: "meta",
+    messageId: result.messages?.[0]?.id,
+  };
+}
+
 async function sendViaTwilio(
   to: string,
   message: string,
