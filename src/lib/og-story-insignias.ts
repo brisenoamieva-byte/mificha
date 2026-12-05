@@ -22,12 +22,17 @@ export type StoryInsigniaItem = {
 export type StoryInsigniaLayout = {
   maxShow: number;
   size: number;
-  photoH: number;
   gap: number;
   showLabels: boolean;
+  /** Caja de foto siempre 4:5 — nunca estirar. */
+  photoW: number;
+  photoH: number;
 };
 
-const PHOTO_H_BASE = 1150;
+/** 4:5 exacto a partir del ancho. */
+function photoBox(width: number) {
+  return { photoW: width, photoH: Math.round((width * 5) / 4) };
+}
 
 export function medalPublicPathForAchievement(key: string): string | null {
   if (key === CRACKS_ACHIEVEMENT_KEY) return CRACKS_MEDAL_SRC;
@@ -57,33 +62,34 @@ export function sortStoryAchievementKeys(keys: string[]): string[] {
 
 /**
  * Escala medallas al espacio 9:16.
- * Con muchas: más chicas + tope visible + chip “+N”.
- * La foto baja un poco para no aplastar el bloque.
+ * Foto siempre 4:5. Con muchas insignias: medallas más chicas + tope + “+N”.
  */
 export function storyInsigniaLayout(total: number): StoryInsigniaLayout {
   if (total <= 0) {
-    return {
-      maxShow: 0,
-      size: 0,
-      photoH: PHOTO_H_BASE,
-      gap: 0,
-      showLabels: false,
-    };
+    return { maxShow: 0, size: 0, gap: 0, showLabels: false, ...photoBox(900) };
   }
-  if (total <= 2) {
-    return { maxShow: total, size: 108, photoH: 1020, gap: 22, showLabels: true };
+  if (total <= 3) {
+    // Showcase: medallas hero (caso Gustavo: Cracks + club + GPH)
+    return { maxShow: total, size: 152, gap: 32, showLabels: true, ...photoBox(820) };
   }
   if (total <= 4) {
-    return { maxShow: total, size: 88, photoH: 980, gap: 16, showLabels: true };
+    return { maxShow: total, size: 124, gap: 22, showLabels: true, ...photoBox(780) };
   }
   if (total <= 6) {
-    return { maxShow: total, size: 72, photoH: 940, gap: 12, showLabels: false };
+    return { maxShow: total, size: 96, gap: 16, showLabels: false, ...photoBox(740) };
   }
   if (total <= 9) {
-    return { maxShow: total, size: 62, photoH: 900, gap: 10, showLabels: false };
+    return { maxShow: total, size: 78, gap: 12, showLabels: false, ...photoBox(700) };
   }
-  // Futuro: muchas → fila compacta + overflow
-  return { maxShow: 8, size: 56, photoH: 860, gap: 8, showLabels: false };
+  return { maxShow: 8, size: 68, gap: 10, showLabels: false, ...photoBox(660) };
+}
+
+/** Nombre limpio para story (sin “· Ficha verificada” del título OG). */
+export function storyDisplayTitle(title: string) {
+  return title
+    .replace(/\s·\sFicha verificada$/i, "")
+    .replace(/\s·\sFicha técnica$/i, "")
+    .trim();
 }
 
 export async function loadStoryInsigniaItems(

@@ -16,7 +16,7 @@ export function OgStoryInsignias({
 }) {
   if (items.length === 0 && overflowCount <= 0) return null;
 
-  const labelSize = Math.max(16, Math.round(size * 0.22));
+  const labelSize = Math.max(20, Math.round(size * 0.18));
 
   return (
     <div
@@ -26,8 +26,8 @@ export function OgStoryInsignias({
         justifyContent: "center",
         alignItems: "flex-start",
         gap,
-        maxWidth: 920,
-        marginTop: 4,
+        maxWidth: 980,
+        marginTop: 8,
       }}
     >
       {items.map((item) => (
@@ -37,8 +37,8 @@ export function OgStoryInsignias({
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
-            gap: 6,
-            width: showLabels ? size + 24 : size,
+            gap: 8,
+            width: showLabels ? Math.max(size + 16, 140) : size,
           }}
         >
           {item.src ? (
@@ -75,8 +75,8 @@ export function OgStoryInsignias({
             <div
               style={{
                 fontSize: labelSize,
-                fontWeight: 600,
-                opacity: 0.88,
+                fontWeight: 700,
+                opacity: 0.92,
                 textAlign: "center",
                 lineHeight: 1.15,
               }}
