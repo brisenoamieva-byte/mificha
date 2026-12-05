@@ -66,14 +66,14 @@ export function sortStoryAchievementKeys(keys: string[]): string[] {
  */
 export function storyInsigniaLayout(total: number): StoryInsigniaLayout {
   if (total <= 0) {
-    return { maxShow: 0, size: 0, gap: 0, showLabels: false, ...photoBox(900) };
+    return { maxShow: 0, size: 0, gap: 0, showLabels: false, ...photoBox(920) };
   }
   if (total <= 3) {
     // Showcase: medallas hero (caso Gustavo: Cracks + club + GPH)
-    return { maxShow: total, size: 152, gap: 32, showLabels: true, ...photoBox(820) };
+    return { maxShow: total, size: 168, gap: 36, showLabels: true, ...photoBox(860) };
   }
   if (total <= 4) {
-    return { maxShow: total, size: 124, gap: 22, showLabels: true, ...photoBox(780) };
+    return { maxShow: total, size: 132, gap: 24, showLabels: true, ...photoBox(800) };
   }
   if (total <= 6) {
     return { maxShow: total, size: 96, gap: 16, showLabels: false, ...photoBox(740) };

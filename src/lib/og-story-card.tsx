@@ -99,9 +99,8 @@ export function OgStoryCard({
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
-          justifyContent: "flex-start",
-          paddingTop: 36,
-          gap: hasInsignias ? 18 : 26,
+          justifyContent: "center",
+          gap: hasInsignias ? 22 : 28,
         }}
       >
         {hasPhoto ? (
@@ -162,7 +161,7 @@ export function OgStoryCard({
         >
           <div
             style={{
-              fontSize: 72,
+              fontSize: 76,
               fontWeight: 800,
               lineHeight: 1.02,
               letterSpacing: "-0.03em",
@@ -172,12 +171,12 @@ export function OgStoryCard({
             {displayTitle}
           </div>
           {metaLine ? (
-            <div style={{ fontSize: 34, fontWeight: 600, opacity: 0.92 }}>
+            <div style={{ fontSize: 36, fontWeight: 600, opacity: 0.92 }}>
               {metaLine}
             </div>
           ) : null}
           {clubLine ? (
-            <div style={{ fontSize: 28, opacity: 0.75, textAlign: "center" }}>
+            <div style={{ fontSize: 30, opacity: 0.78, textAlign: "center" }}>
               {clubLine}
             </div>
           ) : null}
