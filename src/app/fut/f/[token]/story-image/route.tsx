@@ -1,6 +1,8 @@
 import { ImageResponse } from "next/og";
 import { peekTutorChildByShareToken } from "@/lib/tutor-family";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
+import { loadOgBrandIconSrc } from "@/lib/og-brand-assets";
+import { OgStoryBrandMark } from "@/lib/og-story-brand";
 
 /** Tarjeta vertical 9:16 para Stories / estado de WhatsApp. */
 export const runtime = "nodejs";
@@ -10,16 +12,7 @@ const size = { width: 1080, height: 1920 };
 const PHOTO_W = 920;
 const PHOTO_H = 1150;
 
-function BrandMark() {
-  return (
-    <span style={{ display: "flex", fontSize: 34, color: "#FFFFFF" }}>
-      <span style={{ fontWeight: 400 }}>Mi</span>
-      <span style={{ fontWeight: 700 }}>Ficha</span>
-    </span>
-  );
-}
-
-function FallbackCard() {
+function FallbackCard({ iconSrc }: { iconSrc: string }) {
   return (
     <div
       style={{
@@ -34,7 +27,7 @@ function FallbackCard() {
         fontFamily: "system-ui, sans-serif",
       }}
     >
-      <BrandMark />
+      <OgStoryBrandMark iconSrc={iconSrc} fontSize={40} iconSize={56} />
       <p style={{ fontSize: 36, marginTop: 24, opacity: 0.75 }}>Mi ficha</p>
     </div>
   );
@@ -44,6 +37,7 @@ export async function GET(
   _request: Request,
   context: { params: Promise<{ token: string }> },
 ) {
+  const iconSrc = await loadOgBrandIconSrc().catch(() => "");
   try {
     const { token } = await context.params;
     let child = null;
@@ -56,7 +50,7 @@ export async function GET(
     }
 
     if (!child || !admin) {
-      return new ImageResponse(<FallbackCard />, { ...size });
+      return new ImageResponse(<FallbackCard iconSrc={iconSrc} />, { ...size });
     }
 
     const { buildOgTutorSharePayloadWithPhoto } = await import(
@@ -95,11 +89,11 @@ export async function GET(
               alignItems: "center",
             }}
           >
-            <BrandMark />
+            <OgStoryBrandMark iconSrc={iconSrc} />
             <div
               style={{
                 borderRadius: 999,
-                border: "1px solid rgba(167, 243, 208, 0.5)",
+                border: "1px solid rgba(167, 243, 208, knowledge.5)",
                 background: "rgba(52, 211, 153, 0.14)",
                 padding: "12px 22px",
                 fontSize: 24,
@@ -258,6 +252,6 @@ export async function GET(
       },
     );
   } catch {
-    return new ImageResponse(<FallbackCard />, { ...size });
+    return new ImageResponse(<FallbackCard iconSrc={iconSrc} />, { ...size });
   }
 }

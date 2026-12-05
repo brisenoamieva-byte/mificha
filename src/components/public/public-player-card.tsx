@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Copy, Printer } from "lucide-react";
+import { Copy, Download, Printer } from "lucide-react";
 import { useState } from "react";
 import { FichaDocument } from "@/components/ficha/ficha-document";
 import { BrandLogoLink } from "@/components/ui/brand-logo";
@@ -14,6 +14,7 @@ import { buildPublicFichaDocument } from "@/lib/ficha-document-model";
 import { buildPublicGphEvaluationPath } from "@/lib/gph-player-link";
 import type { PublicPlayerData } from "@/lib/public-player";
 import { buildPublicPlayerUrl } from "@/lib/player-utils";
+import { trackProductEvent } from "@/lib/product-analytics";
 
 interface PublicPlayerCardProps {
   data: PublicPlayerData;
@@ -29,10 +30,12 @@ export function PublicPlayerCard({
 }: PublicPlayerCardProps) {
   const { player, history, achievements, promoVideos, gph } = data;
   const [copied, setCopied] = useState(false);
+  const [downloading, setDownloading] = useState(false);
 
   const model = buildPublicFichaDocument(data);
   const fullName = model.fullName;
   const publicUrl = buildPublicPlayerUrl(player.slug);
+  const storyPath = `/fut/j/${player.slug}/story-image`;
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(
     `Mira la ficha de ${fullName}: ${publicUrl}`,
   )}`;
@@ -45,6 +48,31 @@ export function PublicPlayerCard({
 
   function handlePrint() {
     window.print();
+  }
+
+  async function handleDownloadStory() {
+    setDownloading(true);
+    try {
+      const res = await fetch(storyPath, { cache: "no-store" });
+      if (!res.ok) throw new Error("download_failed");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${player.slug}-mificha.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      trackProductEvent("share_click", {
+        channel: "download_story",
+        kind: "academy",
+      });
+    } catch {
+      /* ignore */
+    } finally {
+      setDownloading(false);
+    }
   }
 
   return (
@@ -76,7 +104,7 @@ export function PublicPlayerCard({
           <DiagnosisHireCard playerName={fullName} className="mt-4" />
         )}
 
-        <div className="mt-4 hidden flex-col gap-3 print:hidden sm:flex sm:flex-row sm:justify-end">
+        <div className="mt-4 hidden flex-col gap-3 print:hidden sm:flex sm:flex-row sm:flex-wrap sm:justify-end">
           <a
             href={whatsappUrl}
             target="_blank"
@@ -85,6 +113,16 @@ export function PublicPlayerCard({
           >
             Compartir por WhatsApp
           </a>
+          <button
+            type="button"
+            onClick={() => void handleDownloadStory()}
+            disabled={downloading}
+            title="Baja la tarjeta vertical para tu historia de Instagram o WhatsApp."
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-mf-gph px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#163f70] disabled:opacity-60 sm:flex-none sm:px-5"
+          >
+            <Download className="h-4 w-4" />
+            {downloading ? "Guardando…" : "Guardar para historia"}
+          </button>
           <button
             type="button"
             onClick={handleCopyLink}
@@ -109,22 +147,31 @@ export function PublicPlayerCard({
               href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 flex-1 items-center justify-center rounded-lg bg-mf-accent-dark px-3 text-sm font-semibold text-white"
+              className="inline-flex min-h-12 flex-1 items-center justify-center rounded-lg bg-mf-accent-dark px-2.5 text-sm font-semibold text-white"
             >
               WhatsApp
             </a>
             <button
               type="button"
+              onClick={() => void handleDownloadStory()}
+              disabled={downloading}
+              className="inline-flex min-h-12 flex-1 items-center justify-center gap-1 rounded-lg bg-mf-gph px-2.5 text-sm font-semibold text-white disabled:opacity-60"
+            >
+              <Download className="h-4 w-4" />
+              {downloading ? "…" : "Historia"}
+            </button>
+            <button
+              type="button"
               onClick={handleCopyLink}
-              className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-lg border border-mf-border bg-white px-3 text-sm font-semibold text-mf-text"
+              className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-lg border border-mf-border bg-white px-2.5 text-sm font-semibold text-mf-text"
             >
               <Copy className="h-4 w-4" />
-              {copied ? "Copiado" : "Copiar"}
+              {copied ? "Ok" : "Copiar"}
             </button>
             <button
               type="button"
               onClick={handlePrint}
-              className="demo-ficha-print-btn inline-flex min-h-12 items-center justify-center gap-1.5 rounded-lg border border-mf-border bg-white px-3 text-sm font-semibold text-mf-brand"
+              className="demo-ficha-print-btn inline-flex min-h-12 items-center justify-center gap-1.5 rounded-lg border border-mf-border bg-white px-2.5 text-sm font-semibold text-mf-brand"
             >
               <Printer className="h-4 w-4" />
               PDF
