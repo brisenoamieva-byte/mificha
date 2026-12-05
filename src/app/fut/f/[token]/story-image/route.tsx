@@ -93,7 +93,7 @@ export async function GET(
             <div
               style={{
                 borderRadius: 999,
-                border: "1px solid rgba(167, 243, 208, knowledge.5)",
+                border: "1px solid rgba(167, 243, 208, 0.5)",
                 background: "rgba(52, 211, 153, 0.14)",
                 padding: "12px 22px",
                 fontSize: 24,
