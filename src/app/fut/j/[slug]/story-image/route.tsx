@@ -2,6 +2,12 @@ import { ImageResponse } from "next/og";
 import { fetchOgPlayerSharePayload } from "@/lib/og-player-share";
 import { loadOgBrandIconSrc } from "@/lib/og-brand-assets";
 import { OgStoryBrandMark } from "@/lib/og-story-brand";
+import { OgStoryInsignias } from "@/lib/og-story-insignias-ui";
+import {
+  fetchAchievementKeysForSlug,
+  loadStoryInsigniaItems,
+  storyInsigniaLayout,
+} from "@/lib/og-story-insignias";
 import {
   createSupabaseAdminClient,
   signPlayerPhotoUrl,
@@ -13,7 +19,6 @@ export const preferredRegion = ["iad1", "sfo1"];
 
 const size = { width: 1080, height: 1920 };
 const PHOTO_W = 920;
-const PHOTO_H = 1150;
 
 function FallbackCard({ iconSrc }: { iconSrc: string }) {
   return (
@@ -70,8 +75,22 @@ export async function GET(
       return new ImageResponse(<FallbackCard iconSrc={iconSrc} />, { ...size });
     }
 
+    let insigniaKeys: string[] = [];
+    try {
+      const admin = createSupabaseAdminClient();
+      insigniaKeys = await fetchAchievementKeysForSlug(admin, slug);
+    } catch {
+      insigniaKeys = [];
+    }
+
+    const allInsignias = await loadStoryInsigniaItems(insigniaKeys);
+    const layout = storyInsigniaLayout(allInsignias.length);
+    const visible = allInsignias.slice(0, layout.maxShow);
+    const overflowCount = Math.max(0, allInsignias.length - visible.length);
+
     const photoUrl = await resolveAcademyStoryPhoto(slug);
     const hasPhoto = Boolean(photoUrl);
+    const photoH = layout.photoH;
     const metaLine = [payload.positionLabel, payload.categoryLabel]
       .filter((part) => part && part !== "Sin categoría")
       .join(" · ");
@@ -127,7 +146,7 @@ export async function GET(
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              gap: 28,
+              gap: visible.length > 0 ? 20 : 28,
               marginTop: 28,
               marginBottom: 24,
             }}
@@ -136,7 +155,7 @@ export async function GET(
               <div
                 style={{
                   width: PHOTO_W,
-                  height: PHOTO_H,
+                  height: photoH,
                   borderRadius: 40,
                   overflow: "hidden",
                   border: "3px solid rgba(255,255,255,0.2)",
@@ -148,11 +167,11 @@ export async function GET(
                 <img
                   src={photoUrl!}
                   width={PHOTO_W}
-                  height={PHOTO_H}
+                  height={photoH}
                   alt=""
                   style={{
                     width: PHOTO_W,
-                    height: PHOTO_H,
+                    height: photoH,
                     objectFit: "fill",
                   }}
                 />
@@ -182,13 +201,13 @@ export async function GET(
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
-                gap: 14,
+                gap: 12,
                 textAlign: "center",
               }}
             >
               <div
                 style={{
-                  fontSize: 68,
+                  fontSize: 64,
                   fontWeight: 800,
                   lineHeight: 1.05,
                   letterSpacing: "-0.02em",
@@ -198,23 +217,23 @@ export async function GET(
                 {payload.title}
               </div>
               {metaLine ? (
-                <div style={{ fontSize: 30, fontWeight: 600, opacity: 0.9 }}>
+                <div style={{ fontSize: 28, fontWeight: 600, opacity: 0.9 }}>
                   {metaLine}
                 </div>
               ) : null}
-              <div style={{ fontSize: 26, opacity: 0.72, textAlign: "center" }}>
+              <div style={{ fontSize: 24, opacity: 0.72, textAlign: "center" }}>
                 {payload.academyName}
               </div>
               {statsLine ? (
                 <div
                   style={{
                     display: "flex",
-                    marginTop: 4,
+                    marginTop: 2,
                     borderRadius: 20,
                     border: "1px solid rgba(52, 211, 153, 0.45)",
                     background: "rgba(52, 211, 153, 0.16)",
-                    padding: "14px 26px",
-                    fontSize: 32,
+                    padding: "12px 24px",
+                    fontSize: 28,
                     fontWeight: 700,
                     color: "#A7F3D0",
                   }}
@@ -222,6 +241,13 @@ export async function GET(
                   {statsLine}
                 </div>
               ) : null}
+              <OgStoryInsignias
+                items={visible}
+                size={layout.size}
+                gap={layout.gap}
+                showLabels={layout.showLabels}
+                overflowCount={overflowCount}
+              />
             </div>
           </div>
 

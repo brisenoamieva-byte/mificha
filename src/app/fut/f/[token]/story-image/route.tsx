@@ -3,6 +3,12 @@ import { peekTutorChildByShareToken } from "@/lib/tutor-family";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { loadOgBrandIconSrc } from "@/lib/og-brand-assets";
 import { OgStoryBrandMark } from "@/lib/og-story-brand";
+import { OgStoryInsignias } from "@/lib/og-story-insignias-ui";
+import {
+  fetchAchievementKeysForPlayerIds,
+  loadStoryInsigniaItems,
+  storyInsigniaLayout,
+} from "@/lib/og-story-insignias";
 
 /** Tarjeta vertical 9:16 para Stories / estado de WhatsApp. */
 export const runtime = "nodejs";
@@ -10,7 +16,6 @@ export const preferredRegion = ["iad1", "sfo1"];
 
 const size = { width: 1080, height: 1920 };
 const PHOTO_W = 920;
-const PHOTO_H = 1150;
 
 function FallbackCard({ iconSrc }: { iconSrc: string }) {
   return (
@@ -53,6 +58,27 @@ export async function GET(
       return new ImageResponse(<FallbackCard iconSrc={iconSrc} />, { ...size });
     }
 
+    const playerIds = new Set<string>();
+    if (child.linked_player_id) playerIds.add(child.linked_player_id);
+    for (const membership of child.memberships ?? []) {
+      if (membership.player_id) playerIds.add(membership.player_id);
+    }
+
+    let insigniaKeys: string[] = [];
+    try {
+      insigniaKeys = await fetchAchievementKeysForPlayerIds(
+        admin,
+        [...playerIds],
+      );
+    } catch {
+      insigniaKeys = [];
+    }
+
+    const allInsignias = await loadStoryInsigniaItems(insigniaKeys);
+    const layout = storyInsigniaLayout(allInsignias.length);
+    const visible = allInsignias.slice(0, layout.maxShow);
+    const overflowCount = Math.max(0, allInsignias.length - visible.length);
+
     const { buildOgTutorSharePayloadWithPhoto } = await import(
       "@/lib/og-tutor-share-image"
     );
@@ -66,6 +92,7 @@ export async function GET(
       .join(" · ");
     const clubLine = payload.club || null;
     const hasPhoto = Boolean(payload.photoUrl);
+    const photoH = layout.photoH;
 
     return new ImageResponse(
       (
@@ -112,7 +139,7 @@ export async function GET(
               flexDirection: "column",
               alignItems: "center",
               justifyContent: "center",
-              gap: 28,
+              gap: visible.length > 0 ? 20 : 28,
               marginTop: 28,
               marginBottom: 24,
             }}
@@ -121,7 +148,7 @@ export async function GET(
               <div
                 style={{
                   width: PHOTO_W,
-                  height: PHOTO_H,
+                  height: photoH,
                   borderRadius: 40,
                   overflow: "hidden",
                   border: "3px solid rgba(255,255,255,0.2)",
@@ -133,11 +160,11 @@ export async function GET(
                 <img
                   src={payload.photoUrl!}
                   width={PHOTO_W}
-                  height={PHOTO_H}
+                  height={photoH}
                   alt=""
                   style={{
                     width: PHOTO_W,
-                    height: PHOTO_H,
+                    height: photoH,
                     objectFit: "fill",
                   }}
                 />
@@ -167,13 +194,13 @@ export async function GET(
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
-                gap: 14,
+                gap: 12,
                 textAlign: "center",
               }}
             >
               <div
                 style={{
-                  fontSize: 68,
+                  fontSize: 64,
                   fontWeight: 800,
                   lineHeight: 1.05,
                   letterSpacing: "-0.02em",
@@ -183,12 +210,12 @@ export async function GET(
                 {payload.title}
               </div>
               {metaLine ? (
-                <div style={{ fontSize: 30, fontWeight: 600, opacity: 0.9 }}>
+                <div style={{ fontSize: 28, fontWeight: 600, opacity: 0.9 }}>
                   {metaLine}
                 </div>
               ) : null}
               {clubLine ? (
-                <div style={{ fontSize: 26, opacity: 0.72, textAlign: "center" }}>
+                <div style={{ fontSize: 24, opacity: 0.72, textAlign: "center" }}>
                   {clubLine}
                 </div>
               ) : null}
@@ -196,12 +223,12 @@ export async function GET(
                 <div
                   style={{
                     display: "flex",
-                    marginTop: 4,
+                    marginTop: 2,
                     borderRadius: 20,
                     border: "1px solid rgba(52, 211, 153, 0.45)",
                     background: "rgba(52, 211, 153, 0.16)",
-                    padding: "14px 26px",
-                    fontSize: 32,
+                    padding: "12px 24px",
+                    fontSize: 28,
                     fontWeight: 700,
                     color: "#A7F3D0",
                   }}
@@ -209,6 +236,13 @@ export async function GET(
                   {payload.statsLine}
                 </div>
               ) : null}
+              <OgStoryInsignias
+                items={visible}
+                size={layout.size}
+                gap={layout.gap}
+                showLabels={layout.showLabels}
+                overflowCount={overflowCount}
+              />
             </div>
           </div>
 
