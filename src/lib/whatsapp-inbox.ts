@@ -61,10 +61,23 @@ export async function readWhatsAppInbox(
   }
 }
 
+function latestMessageTs(thread: Pick<WhatsAppInboxThread, "messages" | "updated_at">) {
+  let latest = thread.updated_at || "";
+  for (const message of thread.messages || []) {
+    if (message.timestamp && message.timestamp > latest) latest = message.timestamp;
+  }
+  return latest || new Date().toISOString();
+}
+
+/** Solo mensajes entrantes posteriores al cursor de lectura. */
 function countUnread(thread: WhatsAppInboxThread): number {
   const lastRead = thread.last_read_at || "";
+  if (!lastRead) {
+    // Sin cursor no recontar todo el historial (eso hinchaba los badges).
+    return Math.max(0, Number(thread.unread) || 0);
+  }
   return thread.messages.filter(
-    (m) => m.direction === "in" && (!lastRead || m.timestamp > lastRead),
+    (m) => m.direction === "in" && m.timestamp > lastRead,
   ).length;
 }
 
@@ -76,7 +89,7 @@ function finalizeThread(thread: WhatsAppInboxThread): WhatsAppInboxThread {
     messages.length > MAX_MESSAGES_PER_THREAD
       ? messages.slice(-MAX_MESSAGES_PER_THREAD)
       : messages;
-  const next = {
+  const next: WhatsAppInboxThread = {
     ...thread,
     messages: trimmed,
     updated_at:
@@ -95,20 +108,22 @@ function mergeStores(
   for (const thread of [...base.threads, ...incoming.threads]) {
     const prev = byId.get(thread.wa_id);
     if (!prev) {
-      byId.set(thread.wa_id, {
+      byId.set(thread.wa_id, finalizeThread({
         ...thread,
         messages: [...thread.messages],
-      });
+      }));
       continue;
     }
     const messages = [...prev.messages];
     for (const msg of thread.messages) {
-      if (!messages.some((m) => m.id === msg.id)) messages.push(msg);
+      if (!messages.some((m) => m.id === msg.id)) messages.push(m);
     }
     const lastReadCandidates = [prev.last_read_at, thread.last_read_at].filter(
       Boolean,
     ) as string[];
     const last_read_at = lastReadCandidates.sort().at(-1) || null;
+    // Si no hay cursor, conservar el mayor unread explícito (legado / scripts).
+    const unreadFallback = Math.max(prev.unread || 0, thread.unread || 0);
     byId.set(
       thread.wa_id,
       finalizeThread({
@@ -118,7 +133,7 @@ function mergeStores(
           thread.updated_at > prev.updated_at
             ? thread.updated_at
             : prev.updated_at,
-        unread: 0,
+        unread: last_read_at ? 0 : unreadFallback,
         last_read_at,
         messages,
       }),
@@ -188,6 +203,13 @@ function upsertMessage(
     thread.messages = thread.messages.slice(-MAX_MESSAGES_PER_THREAD);
   }
   thread.updated_at = message.timestamp;
+  if (
+    opts?.markUnread &&
+    message.direction === "in" &&
+    !thread.last_read_at
+  ) {
+    thread.unread = (thread.unread || 0) + 1;
+  }
   const finalized = threads.map((t) =>
     t.wa_id === thread.wa_id ? finalizeThread(t) : t,
   );
@@ -259,11 +281,12 @@ export async function markWhatsAppThreadRead(waId: string) {
   const store = await readWhatsAppInbox(admin);
   const clean = waId.replace(/\D/g, "");
   const now = new Date().toISOString();
-  const threads = store.threads.map((t) =>
-    t.wa_id === clean
-      ? finalizeThread({ ...t, last_read_at: now, unread: 0 })
-      : t,
-  );
+  const threads = store.threads.map((t) => {
+    if (t.wa_id !== clean && !t.wa_id.endsWith(clean.slice(-10))) return t;
+    // Cursor = último mensaje visto (no reloj), para no resuscribir historial.
+    const last_read_at = latestMessageTs(t);
+    return finalizeThread({ ...t, last_read_at, unread: 0 });
+  });
   const next = { updated_at: now, threads };
   return writeWhatsAppInbox(admin, next);
 }

@@ -61,24 +61,41 @@ export function WhatsAppInboxPanel() {
   const loadThreads = useCallback(async () => {
     setError(null);
     const headers = await authHeaders();
-    const res = await fetch("/fut/api/interno/whatsapp-inbox", { headers });
+    const res = await fetch("/fut/api/interno/whatsapp-inbox", {
+      headers,
+      cache: "no-store",
+    });
     const data = (await res.json()) as {
       threads?: ThreadListItem[];
       error?: string;
     };
     if (!res.ok) throw new Error(data.error || "No se pudo cargar");
-    setThreads(data.threads || []);
-  }, []);
+    setThreads((prev) => {
+      const next = data.threads || [];
+      // No re-pintar badge del hilo abierto mientras el store termina de guardar.
+      if (!selected) return next;
+      return next.map((t) =>
+        t.wa_id === selected ? { ...t, unread: 0 } : t,
+      );
+    });
+  }, [selected]);
 
   const openThread = useCallback(async (waId: string) => {
     setSelected(waId);
     setError(null);
+    setThreads((prev) =>
+      prev.map((t) => (t.wa_id === waId ? { ...t, unread: 0 } : t)),
+    );
     const headers = await authHeaders();
     const res = await fetch(
       `/fut/api/interno/whatsapp-inbox?wa_id=${encodeURIComponent(waId)}`,
-      { headers },
+      { headers, cache: "no-store" },
     );
-    const data = (await res.json()) as { thread?: ThreadDetail; error?: string };
+    const data = (await res.json()) as {
+      thread?: ThreadDetail;
+      error?: string;
+      unread?: number;
+    };
     if (!res.ok) throw new Error(data.error || "No se pudo abrir");
     setThread(data.thread || null);
     setThreads((prev) =>

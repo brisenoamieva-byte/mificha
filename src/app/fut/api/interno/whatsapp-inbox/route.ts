@@ -31,10 +31,16 @@ export async function GET(request: Request) {
   const url = new URL(request.url);
   const waId = url.searchParams.get("wa_id")?.replace(/\D/g, "") || "";
   if (waId) {
-    await markWhatsAppThreadRead(waId);
-    const refreshed = await readWhatsAppInbox();
-    const thread = refreshed.threads.find((t) => t.wa_id === waId) || null;
-    return NextResponse.json({ thread, updated_at: refreshed.updated_at });
+    const refreshed = await markWhatsAppThreadRead(waId);
+    const thread =
+      refreshed.threads.find((t) => t.wa_id === waId) ||
+      refreshed.threads.find((t) => t.wa_id.endsWith(waId.slice(-10))) ||
+      null;
+    return NextResponse.json({
+      thread,
+      unread: 0,
+      updated_at: refreshed.updated_at,
+    });
   }
 
   return NextResponse.json({
@@ -43,7 +49,7 @@ export async function GET(request: Request) {
       wa_id: t.wa_id,
       contact_name: t.contact_name,
       updated_at: t.updated_at,
-      unread: t.unread,
+      unread: Math.max(0, Number(t.unread) || 0),
       preview: t.messages[t.messages.length - 1]?.text || null,
       message_count: t.messages.length,
     })),
