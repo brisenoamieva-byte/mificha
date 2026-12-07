@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { fireAndForgetOpsNotify } from "@/lib/email/ops-notify";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { sendWhatsAppMessage } from "@/lib/whatsapp";
 
@@ -79,7 +80,7 @@ function upsertMessage(
   store: WhatsAppInboxStore,
   message: WhatsAppInboxMessage,
   opts?: { markUnread?: boolean },
-): WhatsAppInboxStore {
+): { store: WhatsAppInboxStore; created: boolean } {
   const threads = [...store.threads];
   let thread = threads.find((t) => t.wa_id === message.wa_id);
   if (!thread) {
@@ -95,7 +96,10 @@ function upsertMessage(
 
   if (message.contact_name) thread.contact_name = message.contact_name;
   if (thread.messages.some((m) => m.id === message.id)) {
-    return { updated_at: store.updated_at, threads };
+    return {
+      store: { updated_at: store.updated_at, threads },
+      created: false,
+    };
   }
 
   thread.messages.push(message);
@@ -110,8 +114,11 @@ function upsertMessage(
 
   threads.sort((a, b) => b.updated_at.localeCompare(a.updated_at));
   return {
-    updated_at: new Date().toISOString(),
-    threads: threads.slice(0, MAX_THREADS),
+    store: {
+      updated_at: new Date().toISOString(),
+      threads: threads.slice(0, MAX_THREADS),
+    },
+    created: true,
   };
 }
 
@@ -130,21 +137,41 @@ export async function appendInboundWhatsAppMessage(input: {
       ? new Date(Number(input.timestampUnix) * 1000).toISOString()
       : new Date().toISOString();
 
-  const next = upsertMessage(
+  const waId = String(input.wa_id).replace(/\D/g, "");
+  const contactName = input.contact_name?.trim() || null;
+  const text = input.text?.trim() || null;
+  const { store: next, created } = upsertMessage(
     store,
     {
       id: input.id,
-      wa_id: String(input.wa_id).replace(/\D/g, ""),
-      contact_name: input.contact_name?.trim() || null,
+      wa_id: waId,
+      contact_name: contactName,
       direction: "in",
       type: input.type || "text",
-      text: input.text?.trim() || null,
+      text,
       timestamp: ts,
       created_at: new Date().toISOString(),
     },
     { markUnread: true },
   );
   await writeWhatsAppInbox(admin, next);
+
+  if (created) {
+    const appUrl = (
+      process.env.NEXT_PUBLIC_APP_URL || "https://www.mificha.mx"
+    ).replace(/\/$/, "");
+    fireAndForgetOpsNotify({
+      kind: "whatsapp_inbound",
+      subject: `WhatsApp nuevo · ${contactName || waId}`,
+      lines: [
+        ["De", contactName || "—"],
+        ["Teléfono", `+${waId}`],
+        ["Mensaje", text || `[${input.type || "media"}]`],
+        ["Bandeja", `${appUrl}/fut/interno/whatsapp`],
+      ],
+    });
+  }
+
   return next;
 }
 
@@ -173,7 +200,7 @@ export async function replyWhatsAppInbox(waId: string, text: string) {
 
   const admin = createSupabaseAdminClient();
   const store = await readWhatsAppInbox(admin);
-  const next = upsertMessage(store, {
+  const { store: next } = upsertMessage(store, {
     id: sent.messageId || `out-${Date.now()}`,
     wa_id: cleanTo,
     contact_name: null,

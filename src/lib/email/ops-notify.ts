@@ -6,7 +6,8 @@ const DEFAULT_OPS_EMAIL = "brisenoamieva@gmail.com";
 export type OpsNotifyKind =
   | "tutor_signup"
   | "academy_created"
-  | "diagnosis_paid";
+  | "diagnosis_paid"
+  | "whatsapp_inbound";
 
 export function getOpsNotifyEmail() {
   const fromEnv = process.env.OPS_NOTIFY_EMAIL?.trim().toLowerCase();
