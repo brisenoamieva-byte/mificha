@@ -1,13 +1,9 @@
-import {
-  BRAND_WHATSAPP_DISPLAY,
-  BRAND_WHATSAPP_E164,
-} from "@/lib/brand";
-
 export const VISORIA_2027_PATH = "/fut/visorias-2027";
 export const VISORIA_2027_POSTER = "/partners/visorias-gph-cracks-2027.jpg";
 
-export const VISORIA_2027_WHATSAPP_DISPLAY = BRAND_WHATSAPP_DISPLAY;
-export const VISORIA_2027_WHATSAPP_E164 = BRAND_WHATSAPP_E164;
+/** Contacto GPH para visorías (no el número personal MiFicha ni el Cloud API). */
+export const VISORIA_2027_WHATSAPP_DISPLAY = "446 132 2207";
+export const VISORIA_2027_WHATSAPP_E164 = "524461322207";
 
 export const VISORIA_2027 = {
   organizers: "GPH / CRACKS",
