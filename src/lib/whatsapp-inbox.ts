@@ -116,7 +116,7 @@ function mergeStores(
     }
     const messages = [...prev.messages];
     for (const msg of thread.messages) {
-      if (!messages.some((m) => m.id === msg.id)) messages.push(m);
+      if (!messages.some((m) => m.id === msg.id)) messages.push(msg);
     }
     const lastReadCandidates = [prev.last_read_at, thread.last_read_at].filter(
       Boolean,
