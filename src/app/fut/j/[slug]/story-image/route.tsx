@@ -88,15 +88,29 @@ export async function GET(
     const overflowCount = Math.max(0, allInsignias.length - visible.length);
 
     const photoUrl = await resolveAcademyStoryPhoto(slug);
-    const metaLine = [payload.positionLabel, payload.categoryLabel]
-      .filter((part) => part && part !== "Sin categoría")
-      .join(" · ");
-    const statsLine =
-      payload.stats.matches > 0 ||
-      payload.stats.goals > 0 ||
-      payload.stats.assists > 0
-        ? `${payload.stats.matches} PJ · ${payload.stats.goals} G · ${payload.stats.assists} A`
+    const metaLine =
+      payload.categoryLabel && payload.categoryLabel !== "Sin categoría"
+        ? payload.categoryLabel
         : null;
+    const statsChips: Array<{ value: string; label: string }> = [];
+    if (payload.stats.matches > 0) {
+      statsChips.push({
+        value: String(payload.stats.matches),
+        label: "PJ",
+      });
+    }
+    if (payload.stats.goals > 0) {
+      statsChips.push({
+        value: String(payload.stats.goals),
+        label: "Goles",
+      });
+    }
+    if (payload.stats.assists > 0) {
+      statsChips.push({
+        value: String(payload.stats.assists),
+        label: "Asist.",
+      });
+    }
 
     return new ImageResponse(
       (
@@ -105,13 +119,13 @@ export async function GET(
           photoUrl={photoUrl}
           initials={payload.initials}
           title={payload.title}
-          metaLine={metaLine || null}
+          positionLabel={payload.positionLabel}
+          metaLine={metaLine}
           clubLine={payload.academyName}
-          statsLine={statsLine}
+          statsChips={statsChips}
           insignias={visible}
           layout={layout}
           overflowCount={overflowCount}
-          footerRight={null}
         />
       ),
       {

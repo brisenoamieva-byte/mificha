@@ -62,26 +62,33 @@ export function sortStoryAchievementKeys(keys: string[]): string[] {
 
 /**
  * Escala medallas al espacio 9:16.
- * Foto siempre 4:5. Con muchas insignias: medallas más chicas + tope + “+N”.
+ * Foto ancla ~880 en 0–6 insignias (la cara no se achica por medallas).
  */
 export function storyInsigniaLayout(total: number): StoryInsigniaLayout {
   if (total <= 0) {
-    return { maxShow: 0, size: 0, gap: 0, showLabels: false, ...photoBox(920) };
+    return { maxShow: 0, size: 0, gap: 0, showLabels: false, ...photoBox(880) };
   }
   if (total <= 3) {
-    // Showcase: medallas hero (caso Gustavo: Cracks + club + GPH)
-    return { maxShow: total, size: 168, gap: 36, showLabels: true, ...photoBox(860) };
+    // Showcase: medallas hero + labels (Cracks + club + GPH)
+    return { maxShow: total, size: 148, gap: 24, showLabels: true, ...photoBox(880) };
   }
   if (total <= 4) {
-    return { maxShow: total, size: 132, gap: 24, showLabels: true, ...photoBox(800) };
+    return { maxShow: total, size: 128, gap: 18, showLabels: true, ...photoBox(880) };
   }
   if (total <= 6) {
-    return { maxShow: total, size: 96, gap: 16, showLabels: false, ...photoBox(740) };
+    // Una fila legible sin labels; foto sigue ancla.
+    return { maxShow: total, size: 116, gap: 14, showLabels: false, ...photoBox(880) };
   }
   if (total <= 9) {
-    return { maxShow: total, size: 78, gap: 12, showLabels: false, ...photoBox(700) };
+    return { maxShow: 8, size: 96, gap: 12, showLabels: false, ...photoBox(820) };
   }
-  return { maxShow: 8, size: 68, gap: 10, showLabels: false, ...photoBox(660) };
+  return { maxShow: 8, size: 88, gap: 10, showLabels: false, ...photoBox(800) };
+}
+
+/** Título corto para story (evita “Diagnóstico GPH” clínico). */
+export function storyInsigniaTitle(key: string, fallback: string) {
+  if (key === GPH_DIAGNOSIS_ACHIEVEMENT_KEY) return "GPH";
+  return fallback;
 }
 
 /** Nombre limpio para story (sin “· Ficha verificada” del título OG). */
@@ -90,6 +97,35 @@ export function storyDisplayTitle(title: string) {
     .replace(/\s·\sFicha verificada$/i, "")
     .replace(/\s·\sFicha técnica$/i, "")
     .trim();
+}
+
+const CLUB_SMALL = new Set([
+  "de",
+  "del",
+  "la",
+  "las",
+  "los",
+  "y",
+  "e",
+  "a",
+  "en",
+  "fc",
+  "cf",
+]);
+
+/** Club / academia legible en historia (evita “boca juniors corregidora”). */
+export function storyDisplayClub(club: string | null | undefined) {
+  const raw = String(club || "").trim();
+  if (!raw) return null;
+  return raw
+    .split(/\s+/)
+    .map((word, index) => {
+      const lower = word.toLocaleLowerCase("es-MX");
+      if (index > 0 && CLUB_SMALL.has(lower)) return lower;
+      if (/^[A-Z0-9]{2,5}$/.test(word)) return word.toLocaleUpperCase("es-MX");
+      return lower.charAt(0).toLocaleUpperCase("es-MX") + lower.slice(1);
+    })
+    .join(" ");
 }
 
 export async function loadStoryInsigniaItems(
@@ -112,7 +148,7 @@ export async function loadStoryInsigniaItems(
     }
     items.push({
       key,
-      title: def.title,
+      title: storyInsigniaTitle(key, def.title),
       emoji: def.emoji,
       src,
     });

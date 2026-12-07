@@ -85,9 +85,9 @@ export async function GET(
       child,
       "story",
     );
-    const metaLine = [payload.position, payload.category]
-      .filter(Boolean)
-      .join(" · ");
+    const metaLine = payload.category
+      ? payload.category.replace(" · Generación ", " · Gen. ")
+      : null;
 
     return new ImageResponse(
       (
@@ -96,13 +96,14 @@ export async function GET(
           photoUrl={payload.photoUrl}
           initials={payload.initials}
           title={payload.title}
-          metaLine={metaLine || null}
+          positionLabel={payload.position}
+          metaLine={metaLine}
           clubLine={payload.club}
-          statsLine={payload.statsLine}
+          detailChips={payload.detailChips}
+          statsChips={payload.statsChips}
           insignias={visible}
           layout={layout}
           overflowCount={overflowCount}
-          footerRight={payload.publicCode}
         />
       ),
       {

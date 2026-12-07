@@ -22,6 +22,8 @@ export interface OgTutorSharePayload {
   detailChips: string[];
   /** Ej. "20 PJ · 5 G · 20 A" — null si no hay temporada. */
   statsLine: string | null;
+  /** Stats sueltas estilo tarjeta (solo valores > 0). */
+  statsChips: Array<{ value: string; label: string }>;
   photoUrl: string | null;
 }
 
@@ -67,15 +69,19 @@ export function buildOgTutorSharePayload(
   }
 
   const totals = summarizeTutorSeasons(seasons);
+  const statsChips: Array<{ value: string; label: string }> = [];
+  if (totals.matches > 0) {
+    statsChips.push({ value: String(totals.matches), label: "PJ" });
+  }
+  if (totals.goals > 0) {
+    statsChips.push({ value: String(totals.goals), label: "Goles" });
+  }
+  if (totals.assists > 0) {
+    statsChips.push({ value: String(totals.assists), label: "Asist." });
+  }
   const statsLine =
-    totals.matches > 0 || totals.goals > 0 || totals.assists > 0
-      ? [
-          totals.matches > 0 ? `${totals.matches} PJ` : null,
-          totals.goals > 0 ? `${totals.goals} G` : null,
-          totals.assists > 0 ? `${totals.assists} A` : null,
-        ]
-          .filter(Boolean)
-          .join(" · ")
+    statsChips.length > 0
+      ? statsChips.map((chip) => `${chip.value} ${chip.label === "Asist." ? "A" : chip.label === "Goles" ? "G" : chip.label}`).join(" · ")
       : null;
 
   return {
@@ -90,6 +96,7 @@ export function buildOgTutorSharePayload(
     city,
     detailChips,
     statsLine,
+    statsChips,
     photoUrl: null,
   };
 }
