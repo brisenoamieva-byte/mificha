@@ -18,9 +18,12 @@ export interface WhatsAppSendResult {
 }
 
 function normalizePhone(raw: string) {
-  const digits = raw.replace(/\D/g, "");
-  if (digits.length === 10) return `52${digits}`;
-  if (digits.startsWith("52")) return digits;
+  let digits = raw.replace(/\D/g, "");
+  if (digits.length === 10) digits = `52${digits}`;
+  // MX móvil a veces viene como 521XXXXXXXXXX; Meta acepta ambos, preferimos 52…
+  if (digits.length === 13 && digits.startsWith("521")) {
+    digits = `52${digits.slice(3)}`;
+  }
   return digits;
 }
 

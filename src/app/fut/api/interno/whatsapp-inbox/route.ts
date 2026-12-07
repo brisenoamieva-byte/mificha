@@ -73,12 +73,17 @@ export async function POST(request: Request) {
   if (body.action === "reply") {
     const result = await replyWhatsAppInbox(waId, String(body.text || ""));
     if (!result.ok) {
+      console.error("[wa-inbox] reply_failed", waId, result.error);
       return NextResponse.json({ error: result.error }, { status: 400 });
     }
+    const thread =
+      result.store.threads.find((t) => t.wa_id === waId) ||
+      result.store.threads.find((t) => t.wa_id.endsWith(waId.slice(-10))) ||
+      null;
     return NextResponse.json({
       ok: true,
       messageId: result.messageId,
-      thread: result.store.threads.find((t) => t.wa_id === waId) || null,
+      thread,
     });
   }
 

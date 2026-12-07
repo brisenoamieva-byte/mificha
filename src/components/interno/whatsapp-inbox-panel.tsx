@@ -110,7 +110,8 @@ export function WhatsAppInboxPanel() {
   }, [loadThreads]);
 
   async function sendReply() {
-    if (!selected || !reply.trim()) return;
+    if (!selected || !reply.trim() || sending) return;
+    const text = reply.trim();
     setSending(true);
     setError(null);
     try {
@@ -121,19 +122,23 @@ export function WhatsAppInboxPanel() {
         body: JSON.stringify({
           action: "reply",
           wa_id: selected,
-          text: reply.trim(),
+          text,
         }),
       });
-      const data = (await res.json()) as {
+      const data = (await res.json().catch(() => ({}))) as {
         thread?: ThreadDetail;
         error?: string;
       };
-      if (!res.ok) throw new Error(data.error || "No se envió");
+      if (!res.ok) {
+        throw new Error(data.error || `No se envió (HTTP ${res.status})`);
+      }
       setThread(data.thread || null);
       setReply("");
       await loadThreads();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al enviar");
+      const message = err instanceof Error ? err.message : "Error al enviar";
+      setError(message);
+      window.alert(`No se pudo enviar: ${message}`);
     } finally {
       setSending(false);
     }
@@ -263,16 +268,22 @@ export function WhatsAppInboxPanel() {
                     value={reply}
                     onChange={(e) => setReply(e.target.value)}
                     rows={2}
-                    placeholder="Escribe respuesta…"
+                    placeholder="Escribe respuesta… (Ctrl+Enter para enviar)"
                     className="min-h-[44px] flex-1 rounded-lg border border-mf-border px-3 py-2 text-sm"
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                        e.preventDefault();
+                        void sendReply();
+                      }
+                    }}
                   />
                   <button
                     type="button"
-                    className="mf-btn-gph self-end"
+                    className="mf-btn-gph self-end disabled:opacity-50"
                     disabled={sending || !reply.trim()}
                     onClick={() => void sendReply()}
                   >
-                    {sending ? "…" : "Enviar"}
+                    {sending ? "Enviando…" : "Enviar"}
                   </button>
                 </div>
               </div>

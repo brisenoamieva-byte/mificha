@@ -24,6 +24,7 @@ export type WhatsAppInboxThread = {
   contact_name: string | null;
   updated_at: string;
   unread: number;
+  last_read_at?: string | null;
   messages: WhatsAppInboxMessage[];
 };
 
@@ -60,12 +61,87 @@ export async function readWhatsAppInbox(
   }
 }
 
+function countUnread(thread: WhatsAppInboxThread): number {
+  const lastRead = thread.last_read_at || "";
+  return thread.messages.filter(
+    (m) => m.direction === "in" && (!lastRead || m.timestamp > lastRead),
+  ).length;
+}
+
+function finalizeThread(thread: WhatsAppInboxThread): WhatsAppInboxThread {
+  const messages = [...thread.messages].sort((a, b) =>
+    a.timestamp.localeCompare(b.timestamp),
+  );
+  const trimmed =
+    messages.length > MAX_MESSAGES_PER_THREAD
+      ? messages.slice(-MAX_MESSAGES_PER_THREAD)
+      : messages;
+  const next = {
+    ...thread,
+    messages: trimmed,
+    updated_at:
+      trimmed[trimmed.length - 1]?.timestamp ||
+      thread.updated_at ||
+      new Date().toISOString(),
+  };
+  return { ...next, unread: countUnread(next) };
+}
+
+function mergeStores(
+  base: WhatsAppInboxStore,
+  incoming: WhatsAppInboxStore,
+): WhatsAppInboxStore {
+  const byId = new Map<string, WhatsAppInboxThread>();
+  for (const thread of [...base.threads, ...incoming.threads]) {
+    const prev = byId.get(thread.wa_id);
+    if (!prev) {
+      byId.set(thread.wa_id, {
+        ...thread,
+        messages: [...thread.messages],
+      });
+      continue;
+    }
+    const messages = [...prev.messages];
+    for (const msg of thread.messages) {
+      if (!messages.some((m) => m.id === msg.id)) messages.push(msg);
+    }
+    const lastReadCandidates = [prev.last_read_at, thread.last_read_at].filter(
+      Boolean,
+    ) as string[];
+    const last_read_at = lastReadCandidates.sort().at(-1) || null;
+    byId.set(
+      thread.wa_id,
+      finalizeThread({
+        wa_id: thread.wa_id,
+        contact_name: thread.contact_name || prev.contact_name,
+        updated_at:
+          thread.updated_at > prev.updated_at
+            ? thread.updated_at
+            : prev.updated_at,
+        unread: 0,
+        last_read_at,
+        messages,
+      }),
+    );
+  }
+  const threads = [...byId.values()].sort((a, b) =>
+    b.updated_at.localeCompare(a.updated_at),
+  );
+  return {
+    updated_at: new Date().toISOString(),
+    threads: threads.slice(0, MAX_THREADS),
+  };
+}
+
 async function writeWhatsAppInbox(
   admin: SupabaseClient,
   store: WhatsAppInboxStore,
 ) {
   await ensureOpsBucket(admin);
-  const body = new Blob([JSON.stringify(store, null, 2)], {
+  // Re-lee y fusiona para no pisar hilos si hubo otra escritura concurrente.
+  const latest = await readWhatsAppInbox(admin);
+  const merged = mergeStores(latest, store);
+  const body = new Blob([JSON.stringify(merged, null, 2)], {
     type: "application/json",
   });
   const { error } = await admin.storage.from(OPS_BUCKET).upload(STORE, body, {
@@ -74,6 +150,7 @@ async function writeWhatsAppInbox(
     cacheControl: "0",
   });
   if (error) throw new Error(error.message);
+  return merged;
 }
 
 function upsertMessage(
@@ -81,7 +158,10 @@ function upsertMessage(
   message: WhatsAppInboxMessage,
   opts?: { markUnread?: boolean },
 ): { store: WhatsAppInboxStore; created: boolean } {
-  const threads = [...store.threads];
+  const threads = store.threads.map((t) => ({
+    ...t,
+    messages: [...t.messages],
+  }));
   let thread = threads.find((t) => t.wa_id === message.wa_id);
   if (!thread) {
     thread = {
@@ -108,15 +188,14 @@ function upsertMessage(
     thread.messages = thread.messages.slice(-MAX_MESSAGES_PER_THREAD);
   }
   thread.updated_at = message.timestamp;
-  if (opts?.markUnread && message.direction === "in") {
-    thread.unread += 1;
-  }
-
-  threads.sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+  const finalized = threads.map((t) =>
+    t.wa_id === thread.wa_id ? finalizeThread(t) : t,
+  );
+  finalized.sort((a, b) => b.updated_at.localeCompare(a.updated_at));
   return {
     store: {
       updated_at: new Date().toISOString(),
-      threads: threads.slice(0, MAX_THREADS),
+      threads: finalized.slice(0, MAX_THREADS),
     },
     created: true,
   };
@@ -154,7 +233,7 @@ export async function appendInboundWhatsAppMessage(input: {
     },
     { markUnread: true },
   );
-  await writeWhatsAppInbox(admin, next);
+  const saved = await writeWhatsAppInbox(admin, next);
 
   if (created) {
     const appUrl = (
@@ -172,18 +251,21 @@ export async function appendInboundWhatsAppMessage(input: {
     });
   }
 
-  return next;
+  return saved;
 }
 
 export async function markWhatsAppThreadRead(waId: string) {
   const admin = createSupabaseAdminClient();
   const store = await readWhatsAppInbox(admin);
+  const clean = waId.replace(/\D/g, "");
+  const now = new Date().toISOString();
   const threads = store.threads.map((t) =>
-    t.wa_id === waId.replace(/\D/g, "") ? { ...t, unread: 0 } : t,
+    t.wa_id === clean
+      ? finalizeThread({ ...t, last_read_at: now, unread: 0 })
+      : t,
   );
-  const next = { updated_at: new Date().toISOString(), threads };
-  await writeWhatsAppInbox(admin, next);
-  return next;
+  const next = { updated_at: now, threads };
+  return writeWhatsAppInbox(admin, next);
 }
 
 export async function replyWhatsAppInbox(waId: string, text: string) {
@@ -200,16 +282,20 @@ export async function replyWhatsAppInbox(waId: string, text: string) {
 
   const admin = createSupabaseAdminClient();
   const store = await readWhatsAppInbox(admin);
+  const existing = store.threads.find(
+    (t) => t.wa_id === cleanTo || t.wa_id.endsWith(cleanTo.slice(-10)),
+  );
+  const storeWaId = existing?.wa_id || cleanTo;
   const { store: next } = upsertMessage(store, {
     id: sent.messageId || `out-${Date.now()}`,
-    wa_id: cleanTo,
-    contact_name: null,
+    wa_id: storeWaId,
+    contact_name: existing?.contact_name || null,
     direction: "out",
     type: "text",
     text: body,
     timestamp: new Date().toISOString(),
     created_at: new Date().toISOString(),
   });
-  await writeWhatsAppInbox(admin, next);
-  return { ok: true as const, messageId: sent.messageId, store: next };
+  const saved = await writeWhatsAppInbox(admin, next);
+  return { ok: true as const, messageId: sent.messageId, store: saved };
 }
