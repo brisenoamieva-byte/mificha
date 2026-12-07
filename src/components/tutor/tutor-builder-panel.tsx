@@ -493,24 +493,44 @@ export function TutorBuilderPanel({
               Mandar por WhatsApp
             </a>
           ) : null}
-          {!child.explore_opt_in ? (
-            <p className="mt-3 text-sm leading-6 text-amber-900">
-              Sin firma no te encuentran en Explorar.{" "}
+          {!progress.coreLaunchReady ? (
+            <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-3">
+              <p className="text-sm font-semibold text-amber-950">
+                Termina tu ficha ({progress.percent}%)
+              </p>
+              <ul className="mt-2 space-y-1 text-sm text-amber-950/90">
+                <li>
+                  {isCoreBasicsReady({
+                    player_name: child.player_name,
+                    profile: child.profile,
+                  })
+                    ? "✓ Datos básicos"
+                    : "○ Datos básicos (nombre, nacimiento, posición)"}
+                </li>
+                <li>
+                  {progress.photos > 0 ? "✓ Foto" : "○ Foto de portada"}
+                </li>
+                <li>
+                  {child.explore_opt_in
+                    ? "✓ Firma Explorar"
+                    : "○ Firma para salir en Explorar"}
+                </li>
+              </ul>
               <button
                 type="button"
-                onClick={() => goToStep("compartir")}
-                className="font-semibold text-mf-gph underline"
+                onClick={() => goToStep(nextAction.step)}
+                className="mt-3 inline-flex w-full items-center justify-center rounded-lg bg-mf-gph px-3.5 py-2.5 text-sm font-semibold text-white hover:bg-[#163f70] sm:w-auto"
               >
-                Firmar ahora
+                {nextAction.cta}
               </button>
-            </p>
+            </div>
           ) : (
             <p className="mt-3 text-sm leading-6 text-mf-text-secondary">
               Visible en{" "}
               <a href="/fut/explorar" className="font-semibold text-mf-gph hover:underline">
                 Explorar
               </a>
-              .
+              . Usa “Guardar para historia” y mándala al equipo.
             </p>
           )}
         </div>

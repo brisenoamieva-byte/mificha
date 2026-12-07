@@ -11,6 +11,7 @@ import {
 } from "@/lib/brand";
 import { LEGAL_ENTITY, LEGAL_ROUTES } from "@/lib/legal";
 import { MISION_PATH } from "@/lib/mision";
+import { VISORIA_2027_PATH } from "@/lib/visoria-2027";
 
 interface SiteHeaderProps {
   actionHref?: string;
@@ -91,8 +92,8 @@ export function SiteFooter() {
           <Link href="/fut/organizadores" className="transition hover:text-mf-text">
             Organizadores
           </Link>
-          <Link href="/fut/visorias" className="transition hover:text-mf-text">
-            Visorías
+          <Link href={VISORIA_2027_PATH} className="transition hover:text-mf-text">
+            Visorías 2027
           </Link>
           <Link href="/fut/noticias" className="transition hover:text-mf-text">
             Noticias

@@ -7,7 +7,7 @@ import {
   brandWhatsAppHref,
 } from "@/lib/brand";
 import { MISION_PATH } from "@/lib/mision";
-import { VISORIA_PUBLIC_PATH } from "@/lib/visoria-event";
+import { VISORIA_2027_PATH } from "@/lib/visoria-2027";
 
 const academyCopy = academyMembershipPublicCopy();
 
@@ -84,9 +84,9 @@ export const MARKETING_NAV: NavSection[] = [
     icon: ClipboardList,
     links: [
       {
-        href: VISORIA_PUBLIC_PATH,
-        label: "Visorías Querétaro",
-        description: "26–27 nov · Chivas y Santos · registro abierto",
+        href: VISORIA_2027_PATH,
+        label: "Visorías GPH–CRACKS 2027",
+        description: "Abril 2027 · registro anticipado · Querétaro",
       },
       {
         href: "/fut/noticias",

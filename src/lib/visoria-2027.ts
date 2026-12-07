@@ -50,12 +50,22 @@ export function visoria2027PublicUrl(baseUrl?: string) {
   return `${root}${VISORIA_2027_PATH}`;
 }
 
+/** Alta / claim de ficha (mismo patrón que visorías nov). */
+export function visoria2027FichaHref(baseUrl?: string) {
+  const root = (baseUrl ?? "https://www.mificha.mx").replace(/\/$/, "");
+  return `${root}/fut/entrar?next=${encodeURIComponent("/fut/tutor")}&utm_source=visorias_2027&utm_medium=web&utm_campaign=registro_anticipado`;
+}
+
 export function visoria2027WhatsAppHref() {
+  const fichaUrl = visoria2027FichaHref();
   const text = [
     "Hola, quiero info del registro anticipado GPH–CRACKS 2027.",
     "",
     "Nombre del jugador:",
     "Año de nacimiento:",
+    "",
+    "También quiero armar / reclamar la ficha MiFicha (gratis):",
+    fichaUrl,
   ].join("\n");
   return `https://wa.me/${VISORIA_2027_WHATSAPP_E164}?text=${encodeURIComponent(text)}`;
 }

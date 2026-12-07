@@ -7,12 +7,14 @@ import {
   VISORIA_2027,
   VISORIA_2027_POSTER,
   VISORIA_2027_WHATSAPP_DISPLAY,
+  visoria2027FichaHref,
   visoria2027ShareHref,
   visoria2027WhatsAppHref,
 } from "@/lib/visoria-2027";
 
 export function Visoria2027Landing() {
   const whatsappHref = visoria2027WhatsAppHref();
+  const fichaHref = visoria2027FichaHref();
 
   return (
     <div className="flex min-h-dvh flex-col bg-mf-canvas">
@@ -41,14 +43,17 @@ export function Visoria2027Landing() {
                 {VISORIA_2027.pitch}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
+                <a href={fichaHref} className="mf-btn-gph">
+                  Arma la ficha ahora
+                  <ArrowRight className="h-4 w-4" />
+                </a>
                 <a
                   href={whatsappHref}
-                  className="mf-btn-gph"
+                  className="inline-flex items-center rounded-full border border-white/20 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-white/10"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Registro anticipado por WhatsApp
-                  <ArrowRight className="h-4 w-4" />
+                  Info por WhatsApp
                 </a>
                 <a
                   href={visoria2027ShareHref()}
@@ -141,22 +146,27 @@ export function Visoria2027Landing() {
             </div>
             <div className="px-5 py-6 sm:px-7">
               <h2 className="text-2xl font-semibold tracking-tight text-mf-gph-ink">
-                Pide información por WhatsApp
+                Primero la ficha, luego el registro
               </h2>
               <p className="mt-3 text-sm leading-7 text-mf-text-secondary">
-                Te orientamos sobre el registro anticipado y los programas de
-                preparación GPH–CRACKS para llegar a las visorías con tu mejor
-                versión. Mismo número de las visorías anteriores.
+                Arma o reclama la ficha MiFicha (gratis, 2 min). Después pide por
+                WhatsApp el registro anticipado y los programas de preparación
+                GPH–CRACKS. Mismo número de las visorías anteriores.
               </p>
-              <a
-                href={whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mf-btn-gph mt-5"
-              >
-                WhatsApp {VISORIA_2027_WHATSAPP_DISPLAY}
-                <ArrowRight className="h-4 w-4" />
-              </a>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <a href={fichaHref} className="mf-btn-gph">
+                  Arma / reclama ficha
+                  <ArrowRight className="h-4 w-4" />
+                </a>
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center rounded-full border border-mf-border bg-white px-5 py-2.5 text-sm font-semibold text-mf-gph-ink hover:bg-mf-canvas"
+                >
+                  WhatsApp {VISORIA_2027_WHATSAPP_DISPLAY}
+                </a>
+              </div>
               <p className="mt-4 text-xs text-mf-text-muted">
                 También puedes escribir a{" "}
                 <Link href="/fut/visorias" className="font-semibold text-mf-gph hover:underline">

@@ -89,8 +89,8 @@ export function getTutorNextAction(input: TutorProgressInput): TutorNextAction {
   if (photos === 0) {
     return {
       step: "material",
-      title: "Sube una foto",
-      detail: "Con cara en la ficha se entiende al instante. Toma 20 segundos.",
+      title: "Termina tu ficha: sube una foto",
+      detail: "Sin foto no se entiende. Toma 20 segundos y ya puedes armar la historia.",
       cta: "Subir foto",
       tone: "urgent",
     };
@@ -98,8 +98,8 @@ export function getTutorNextAction(input: TutorProgressInput): TutorNextAction {
   if (!input.exploreOptIn) {
     return {
       step: "compartir",
-      title: "Firma para salir en Explorar",
-      detail: "Sin consentimiento los scouts no te encuentran en el buscador.",
+      title: "Termina tu ficha: firma Explorar",
+      detail: "Sin firma no aparece en Explorar. Luego mándala por WhatsApp o historia.",
       cta: "Firmar ahora",
       tone: "urgent",
     };
