@@ -3,7 +3,13 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { diagnosisAuthedFetch } from "@/lib/player-diagnosis-client";
-import { VISORIA_EVENT, VISORIA_POSITIONS, type VisoriaRegistrationRow } from "@/lib/visoria-event";
+import {
+  VISORIA_EVENT,
+  VISORIA_EVENT_ID,
+  VISORIA_POSITIONS,
+  type VisoriaRegistrationRow,
+} from "@/lib/visoria-event";
+import { VISORIA_2027, VISORIA_2027_EVENT_ID } from "@/lib/visoria-2027";
 
 type SortKey =
   | "player_full_name"
@@ -67,16 +73,22 @@ export function VisoriaAdminList() {
   const [rows, setRows] = useState<VisoriaRegistrationRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [eventId, setEventId] = useState(VISORIA_2027_EVENT_ID);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"all" | "femenil" | "varonil" | "otro">("all");
-  const [day, setDay] = useState<"all" | "jueves" | "viernes">("all");
+  const [day, setDay] = useState<"all" | "jueves" | "viernes" | "sabado">("all");
   const [source, setSource] = useState("all");
   const [sortKey, setSortKey] = useState<SortKey>("player_full_name");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const is2027 = eventId === VISORIA_2027_EVENT_ID;
 
   useEffect(() => {
     let cancelled = false;
-    void diagnosisAuthedFetch("/fut/api/visorias")
+    setLoading(true);
+    setError(null);
+    void diagnosisAuthedFetch(
+      `/fut/api/visorias?event_id=${encodeURIComponent(eventId)}`,
+    )
       .then((payload) => {
         if (cancelled) return;
         setRows((payload.registrations as VisoriaRegistrationRow[]) ?? []);
@@ -92,7 +104,7 @@ export function VisoriaAdminList() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [eventId]);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -100,6 +112,7 @@ export function VisoriaAdminList() {
       if (category !== "all" && row.category !== category) return false;
       if (day === "jueves" && !row.attend_thursday) return false;
       if (day === "viernes" && !row.attend_friday) return false;
+      if (day === "sabado" && !row.gph_selected) return false;
       if (source !== "all" && row.source !== source) return false;
       if (needle && !cellText(row).includes(needle)) return false;
       return true;
@@ -134,9 +147,17 @@ export function VisoriaAdminList() {
       Tutor: row.guardian_name,
       WhatsApp: row.guardian_phone,
       Correo: row.guardian_email ?? "",
-      "Jueves 26": row.attend_thursday ? "Sí" : "",
-      "Viernes 27": row.attend_friday ? "Sí" : "",
-      "Seleccionado GPH": row.gph_selected ? "Sí" : "",
+      ...(is2027
+        ? {
+            "29 abr": row.attend_thursday ? "Sí" : "",
+            "30 abr": row.attend_friday ? "Sí" : "",
+            "1 may": row.gph_selected ? "Sí" : "",
+          }
+        : {
+            "Jueves 26": row.attend_thursday ? "Sí" : "",
+            "Viernes 27": row.attend_friday ? "Sí" : "",
+            "Seleccionado GPH": row.gph_selected ? "Sí" : "",
+          }),
       Origen: sourceLabel(row.source),
       Notas: row.notes ?? "",
       Registro: row.created_at,
@@ -144,7 +165,10 @@ export function VisoriaAdminList() {
     const sheet = XLSX.utils.json_to_sheet(sheetRows);
     const book = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(book, sheet, "Visorías");
-    XLSX.writeFile(book, "visorias-queretaro-nov-2026.xlsx");
+    XLSX.writeFile(
+      book,
+      is2027 ? "visorias-gph-cracks-2027.xlsx" : "visorias-queretaro-nov-2026.xlsx",
+    );
   }
 
   const header = (key: SortKey, label: string) => (
@@ -177,9 +201,11 @@ export function VisoriaAdminList() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-mf-gph">
-            {VISORIA_EVENT.organizers}
+            {is2027 ? VISORIA_2027.organizers : VISORIA_EVENT.organizers}
           </p>
-          <h1 className="mt-1 text-2xl font-semibold text-mf-text">Registros · visorías Querétaro</h1>
+          <h1 className="mt-1 text-2xl font-semibold text-mf-text">
+            Registros · {is2027 ? VISORIA_2027.title : "visorías Querétaro nov 2026"}
+          </h1>
           <p className="mt-1 text-sm text-mf-text-secondary">
             {visible.length} de {rows.length} filas
           </p>
@@ -188,13 +214,28 @@ export function VisoriaAdminList() {
           <button type="button" onClick={() => void downloadExcel()} className="mf-btn-gph">
             Descargar Excel
           </button>
-          <Link href="/fut/visorias" className="mf-btn-gph-ghost" target="_blank">
+          <Link
+            href={is2027 ? "/fut/visorias-2027#registro" : "/fut/visorias"}
+            className="mf-btn-gph-ghost"
+            target="_blank"
+          >
             Formulario público
           </Link>
         </div>
       </div>
 
       <div className="flex flex-wrap gap-2">
+        <select
+          value={eventId}
+          onChange={(event) => {
+            setEventId(event.target.value);
+            setDay("all");
+          }}
+          className="mf-input w-auto"
+        >
+          <option value={VISORIA_2027_EVENT_ID}>2027 · GPH–CRACKS</option>
+          <option value={VISORIA_EVENT_ID}>2026 · nov Querétaro</option>
+        </select>
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -217,8 +258,18 @@ export function VisoriaAdminList() {
           className="mf-input w-auto"
         >
           <option value="all">Todos los días</option>
-          <option value="jueves">Jueves 26</option>
-          <option value="viernes">Viernes 27</option>
+          {is2027 ? (
+            <>
+              <option value="jueves">29 abr</option>
+              <option value="viernes">30 abr</option>
+              <option value="sabado">1 may</option>
+            </>
+          ) : (
+            <>
+              <option value="jueves">Jueves 26</option>
+              <option value="viernes">Viernes 27</option>
+            </>
+          )}
         </select>
         <select
           value={source}
@@ -280,9 +331,20 @@ export function VisoriaAdminList() {
                     </a>
                   </td>
                   <td className="px-3 py-2 text-xs">
-                    {row.attend_thursday ? "Jue 26" : ""}
-                    {row.attend_thursday && row.attend_friday ? " · " : ""}
-                    {row.attend_friday ? "Vie 27" : ""}
+                    {is2027
+                      ? [
+                          row.attend_thursday ? "29 abr" : null,
+                          row.attend_friday ? "30 abr" : null,
+                          row.gph_selected ? "1 may" : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")
+                      : [
+                          row.attend_thursday ? "Jue 26" : null,
+                          row.attend_friday ? "Vie 27" : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
                   </td>
                   <td className="px-3 py-2 text-xs">{row.nui}</td>
                   <td className="px-3 py-2 text-xs">{sourceLabel(row.source)}</td>

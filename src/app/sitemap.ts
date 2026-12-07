@@ -66,6 +66,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly",
       lastModified: VISORIAS_LASTMOD,
     }),
+    entry(base, "/fut/visorias-2027", {
+      priority: 0.95,
+      changeFrequency: "weekly",
+      lastModified: new Date("2026-12-07T00:00:00.000Z"),
+    }),
     entry(base, "/fut/noticias", { priority: 0.7 }),
     entry(base, "/fut/eventos", { priority: 0.7 }),
     entry(base, "/fut/convocatorias", { priority: 0.7 }),

@@ -83,16 +83,20 @@ async function hydrateVisoria(
   admin: SupabaseClient,
   registrationId: string,
 ): Promise<ResolvedVisoriaNode | null> {
-  const { listVisoriaRegistrations } = await import("@/lib/visoria-server");
-  const rows = await listVisoriaRegistrations(admin).catch(() => []);
+  const { listAllVisoriaRegistrations } = await import("@/lib/visoria-server");
+  const { VISORIA_2027, VISORIA_2027_EVENT_ID, VISORIA_2027_PATH } = await import(
+    "@/lib/visoria-2027"
+  );
+  const rows = await listAllVisoriaRegistrations(admin).catch(() => []);
   const row = rows.find((item) => item.id === registrationId);
   if (!row) return null;
+  const is2027 = row.event_id === VISORIA_2027_EVENT_ID;
   return {
     registrationId: row.id,
     playerName: row.player_full_name,
     folio: row.folio ?? null,
-    eventTitle: VISORIA_EVENT.title,
-    eventPath: VISORIA_PUBLIC_PATH,
+    eventTitle: is2027 ? VISORIA_2027.title : VISORIA_EVENT.title,
+    eventPath: is2027 ? VISORIA_2027_PATH : VISORIA_PUBLIC_PATH,
   };
 }
 

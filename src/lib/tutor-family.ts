@@ -622,9 +622,9 @@ export async function syncTutorChildren(
 
   // Inscritos a visorías (mismo WhatsApp o mismo email) → reclamar fichas pending.
   {
-    const { listVisoriaRegistrations } = await import("@/lib/visoria-server");
+    const { listAllVisoriaRegistrations } = await import("@/lib/visoria-server");
     const { VISORIA_POSITIONS } = await import("@/lib/visoria-event");
-    const regs = await listVisoriaRegistrations(admin).catch(() => []);
+    const regs = await listAllVisoriaRegistrations(admin).catch(() => []);
     const matchedRegs = regs.filter((row) => {
       const rowPhone = phoneKey(row.guardian_phone);
       const rowEmail = String(row.guardian_email || "")

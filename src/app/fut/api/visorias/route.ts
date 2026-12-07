@@ -47,8 +47,15 @@ export async function GET(request: Request) {
     if (!(await canManageVisorias(admin, user))) {
       return NextResponse.json({ error: "No autorizado." }, { status: 403 });
     }
-    const registrations = await listVisoriaRegistrations(admin);
-    return NextResponse.json({ registrations, count: registrations.length });
+    const url = new URL(request.url);
+    const eventId =
+      url.searchParams.get("event_id")?.trim() || undefined;
+    const registrations = await listVisoriaRegistrations(admin, eventId);
+    return NextResponse.json({
+      registrations,
+      count: registrations.length,
+      event_id: eventId || null,
+    });
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "No se pudo cargar la lista.";

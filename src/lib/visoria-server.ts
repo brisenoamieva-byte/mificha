@@ -11,10 +11,14 @@ import {
   type VisoriaPosition,
   type VisoriaRegistrationRow,
 } from "@/lib/visoria-event";
+import { VISORIA_2027, VISORIA_2027_EVENT_ID } from "@/lib/visoria-2027";
 
 export type { VisoriaRegistrationRow };
 
+export const VISORIA_EVENT_IDS = [VISORIA_EVENT_ID, VISORIA_2027_EVENT_ID] as const;
+
 export interface VisoriaRegistrationInput {
+  event_id?: string;
   player_full_name: string;
   birth_date: string;
   category: VisoriaCategory;
@@ -40,8 +44,27 @@ function clean(value: unknown) {
   return String(value ?? "").replace(/\s+/g, " ").trim();
 }
 
-function makeFolio() {
-  return `VQ-${randomBytes(3).toString("hex").toUpperCase()}`;
+function makeFolio(eventId: string) {
+  const prefix = eventId === VISORIA_2027_EVENT_ID ? "V27" : "VQ";
+  return `${prefix}-${randomBytes(3).toString("hex").toUpperCase()}`;
+}
+
+function resolveEventId(raw?: string) {
+  const id = clean(raw) || VISORIA_EVENT_ID;
+  if (id === VISORIA_2027_EVENT_ID || id === VISORIA_EVENT_ID) return id;
+  return VISORIA_EVENT_ID;
+}
+
+function categoryFitsForEvent(
+  eventId: string,
+  category: VisoriaCategory,
+  year: number,
+) {
+  if (eventId === VISORIA_2027_EVENT_ID) {
+    const band = VISORIA_2027.categories[category];
+    return year >= band.minYear && year <= band.maxYear;
+  }
+  return categoryFitsBirthYear(category, year);
 }
 
 export function parseVisoriaRegistration(
@@ -51,6 +74,8 @@ export function parseVisoriaRegistration(
     return { error: "No se pudo enviar el registro." };
   }
 
+  const eventId = resolveEventId(raw.event_id);
+  const is2027 = eventId === VISORIA_2027_EVENT_ID;
   const player = clean(raw.player_full_name);
   const guardian = clean(raw.guardian_name);
   const birth = clean(raw.birth_date);
@@ -58,6 +83,7 @@ export function parseVisoriaRegistration(
   const phone = normalizeMxWhatsApp(clean(raw.guardian_phone));
   const email = clean(raw.guardian_email).toLowerCase();
   const year = birthYearFromDate(birth);
+  const cats = is2027 ? VISORIA_2027.categories : null;
 
   if (player.length < 5) return { error: "Escribe el nombre completo del jugador." };
   if (guardian.length < 5) return { error: "Escribe el nombre del padre, madre o tutor." };
@@ -65,14 +91,14 @@ export function parseVisoriaRegistration(
   if (category !== "femenil" && category !== "varonil" && category !== "otro") {
     return { error: "Elige categoría femenil, varonil u otro." };
   }
-  if (!categoryFitsBirthYear(category, year)) {
+  if (!categoryFitsForEvent(eventId, category, year)) {
     return {
       error:
         category === "femenil"
-          ? "Femenil es para nacidas de 2008 a 2012. Si está fuera de ese rango, elige Otro."
+          ? `Femenil es para nacidas de ${cats?.femenil.years ?? "2008 a 2012"}. Si está fuera de ese rango, elige Otro.`
           : category === "varonil"
-            ? "Varonil es para nacidos de 2010 a 2017. Si está fuera de ese rango, elige Otro."
-            : "Revisa la fecha de nacimiento (años 2000 a 2022).",
+            ? `Varonil es para nacidos de ${cats?.varonil.years ?? "2010 a 2018"}. Si está fuera de ese rango, elige Otro.`
+            : "Revisa la fecha de nacimiento (años 2000 a 2025).",
     };
   }
   if (!isValidMxWhatsApp(phone)) {
@@ -91,25 +117,57 @@ export function parseVisoriaRegistration(
     return { error: "Hace falta autorizar que los clubes visores vean los datos para evaluar." };
   }
 
-  const gphSelected = Boolean(raw.gph_selected);
-  const thursday = raw.attend_thursday !== false;
-  const friday = Boolean(raw.attend_friday) || gphSelected;
-  if (!thursday && !friday) {
-    return { error: "Elige al menos un día. El jueves es la jornada abierta." };
-  }
-  if (friday && !gphSelected && !thursday) {
-    return {
-      error:
-        "El viernes es solo para seleccionados GPH o para quien los visores elijan el jueves. Regístrate al jueves si aún no estás convocado.",
-    };
+  // Mapeo de columnas legado:
+  // nov: thursday / friday(+gph) · 2027: 29 abr / 30 abr / 1 may
+  const day29orThu = Boolean(raw.attend_thursday);
+  const day30orFri = Boolean(raw.attend_friday);
+  const day01orGph = Boolean(raw.gph_selected);
+  const position = clean(raw.position);
+
+  if (is2027) {
+    if (!day29orThu && !day30orFri && !day01orGph) {
+      return { error: "Elige al menos un día del evento (29, 30 de abril o 1 de mayo)." };
+    }
+    if (!position) {
+      return { error: "Elige la posición del jugador." };
+    }
+  } else {
+    const thursday = raw.attend_thursday !== false;
+    const friday = day30orFri || day01orGph;
+    if (!thursday && !friday) {
+      return { error: "Elige al menos un día. El jueves es la jornada abierta." };
+    }
+    if (friday && !day01orGph && !thursday) {
+      return {
+        error:
+          "El viernes es solo para seleccionados GPH o para quien los visores elijan el jueves. Regístrate al jueves si aún no estás convocado.",
+      };
+    }
   }
 
   const now = new Date().toISOString();
-  const position = clean(raw.position);
+  const thursday = is2027 ? day29orThu : raw.attend_thursday !== false;
+  const friday = is2027
+    ? day30orFri
+    : (day30orFri || day01orGph) && day01orGph;
+  const gphSelected = is2027 ? day01orGph : day01orGph;
+
+  const dayNote = is2027
+    ? [
+        "Días interés 2027:",
+        day29orThu ? "29 abr" : null,
+        day30orFri ? "30 abr" : null,
+        day01orGph ? "1 may" : null,
+      ]
+        .filter(Boolean)
+        .join(" ")
+    : "";
+  const notes = [dayNote, clean(raw.notes)].filter(Boolean).join(" · ") || null;
+
   return {
     data: {
-      event_id: VISORIA_EVENT_ID,
-      folio: makeFolio(),
+      event_id: eventId,
+      folio: makeFolio(eventId),
       source: raw.source ?? "platform",
       player_full_name: player,
       birth_date: birth,
@@ -121,19 +179,22 @@ export function parseVisoriaRegistration(
       guardian_phone: phone,
       guardian_email: email || null,
       attend_thursday: thursday,
-      attend_friday: friday && gphSelected,
+      attend_friday: is2027 ? friday : friday && gphSelected,
       gph_selected: gphSelected,
       privacy_accepted_at: now,
       image_rights_accepted_at: now,
       clubs_share_accepted_at: now,
       marketing_accepted_at: raw.marketing_accepted ? now : null,
-      notes: clean(raw.notes) || null,
+      notes,
     },
   };
 }
 
 const OPS_BUCKET = "mificha-ops";
-const VISORIA_STORE = `visorias/${VISORIA_EVENT_ID}.json`;
+
+function storePath(eventId: string) {
+  return `visorias/${resolveEventId(eventId)}.json`;
+}
 
 function isMissingTable(error: { message?: string; code?: string } | null) {
   const message = error?.message ?? "";
@@ -150,8 +211,13 @@ async function ensureOpsBucket(admin: SupabaseClient) {
   await admin.storage.createBucket(OPS_BUCKET, { public: false });
 }
 
-async function readStorageRows(admin: SupabaseClient): Promise<VisoriaRegistrationRow[]> {
-  const { data, error } = await admin.storage.from(OPS_BUCKET).download(VISORIA_STORE);
+async function readStorageRows(
+  admin: SupabaseClient,
+  eventId: string,
+): Promise<VisoriaRegistrationRow[]> {
+  const { data, error } = await admin.storage
+    .from(OPS_BUCKET)
+    .download(storePath(eventId));
   if (error || !data) return [];
   const text = await data.text();
   try {
@@ -162,12 +228,19 @@ async function readStorageRows(admin: SupabaseClient): Promise<VisoriaRegistrati
   }
 }
 
-async function writeStorageRows(admin: SupabaseClient, rows: VisoriaRegistrationRow[]) {
+async function writeStorageRows(
+  admin: SupabaseClient,
+  eventId: string,
+  rows: VisoriaRegistrationRow[],
+) {
   await ensureOpsBucket(admin);
   const body = new Blob([JSON.stringify(rows)], { type: "application/json" });
   const { error } = await admin.storage
     .from(OPS_BUCKET)
-    .upload(VISORIA_STORE, body, { upsert: true, contentType: "application/json" });
+    .upload(storePath(eventId), body, {
+      upsert: true,
+      contentType: "application/json",
+    });
   if (error) throw new Error(error.message);
 }
 
@@ -204,7 +277,8 @@ export async function insertVisoriaRegistration(
     throw new Error(error.message);
   }
 
-  const rows = await readStorageRows(admin);
+  const eventId = String(parsed.data.event_id || VISORIA_EVENT_ID);
+  const rows = await readStorageRows(admin, eventId);
   const name = String(parsed.data.player_full_name).toLowerCase();
   const phone = String(parsed.data.guardian_phone);
   if (
@@ -227,7 +301,7 @@ export async function insertVisoriaRegistration(
     created_at: new Date().toISOString(),
   };
   rows.unshift(row);
-  await writeStorageRows(admin, rows);
+  await writeStorageRows(admin, eventId, rows);
   return attachPublicCode(admin, row);
 }
 
@@ -304,16 +378,17 @@ export async function listVisoriaRegistrations(
   admin: SupabaseClient,
   eventId = VISORIA_EVENT_ID,
 ) {
+  const resolved = resolveEventId(eventId);
   const { data, error } = await admin
     .from("visoria_registrations")
     .select("*")
-    .eq("event_id", eventId)
+    .eq("event_id", resolved)
     .order("created_at", { ascending: false });
 
   const stored = async () => {
-    const rows = await readStorageRows(admin);
+    const rows = await readStorageRows(admin, resolved);
     return rows
-      .filter((row) => row.event_id === eventId)
+      .filter((row) => !row.event_id || row.event_id === resolved)
       .sort((a, b) => b.created_at.localeCompare(a.created_at));
   };
 
@@ -326,6 +401,16 @@ export async function listVisoriaRegistrations(
   }
   if (!isMissingTable(error)) throw new Error(error.message);
   return withPublicCodes(admin, await stored());
+}
+
+/** Busca en todas las ediciones (claim / resolve de MF-). */
+export async function listAllVisoriaRegistrations(admin: SupabaseClient) {
+  const batches = await Promise.all(
+    VISORIA_EVENT_IDS.map((id) => listVisoriaRegistrations(admin, id)),
+  );
+  return batches
+    .flat()
+    .sort((a, b) => b.created_at.localeCompare(a.created_at));
 }
 
 export async function canManageVisorias(

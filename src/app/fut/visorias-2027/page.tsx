@@ -9,7 +9,7 @@ import {
 
 const title = `${VISORIA_2027.title} · ${VISORIA_2027.datesLabel}`;
 const description =
-  "Visorías GPH–CRACKS 2027 en Querétaro (29 y 30 de abril y 1 de mayo). Registro anticipado y programas de preparación por WhatsApp.";
+  "Visorías GPH–CRACKS 2027 en Querétaro (29 y 30 de abril y 1 de mayo). Registro anticipado en línea: folio MiFicha y confirmación por WhatsApp.";
 
 export const metadata: Metadata = {
   title: `${title} | MiFicha`,

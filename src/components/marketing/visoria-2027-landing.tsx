@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, CalendarDays, MapPin } from "lucide-react";
 import { SiteFooter, SiteHeader } from "@/components/marketing/site-header";
 import { GphLogo } from "@/components/ui/gph-logo";
+import { Visoria2027RegisterForm } from "@/components/visoria/visoria-2027-register-form";
 import {
   VISORIA_2027,
   VISORIA_2027_POSTER,
@@ -18,7 +19,7 @@ export function Visoria2027Landing() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-mf-canvas">
-      <SiteHeader actionHref={whatsappHref} actionLabel="Pedir info" />
+      <SiteHeader actionHref="#registro" actionLabel="Registrarme" />
       <main className="flex-1">
         <section className="relative overflow-hidden bg-[#0b0b0b] text-white">
           <div className="absolute inset-x-0 top-0 h-1 bg-[#f54200]" aria-hidden />
@@ -43,8 +44,8 @@ export function Visoria2027Landing() {
                 {VISORIA_2027.pitch}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <a href={fichaHref} className="mf-btn-gph">
-                  Arma la ficha ahora
+                <a href="#registro" className="mf-btn-gph">
+                  Registro anticipado
                   <ArrowRight className="h-4 w-4" />
                 </a>
                 <a
@@ -137,45 +138,64 @@ export function Visoria2027Landing() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
-          <div className="overflow-hidden rounded-2xl border border-[#fdba74] bg-white shadow-[0_12px_32px_-20px_rgba(245,66,0,0.35)]">
-            <div className="bg-[#fff7ed] px-5 py-3">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#c2410c]">
-                Registro anticipado
-              </p>
-            </div>
-            <div className="px-5 py-6 sm:px-7">
-              <h2 className="text-2xl font-semibold tracking-tight text-mf-gph-ink">
-                Primero la ficha, luego el registro
-              </h2>
-              <p className="mt-3 text-sm leading-7 text-mf-text-secondary">
-                Arma o reclama la ficha MiFicha (gratis, 2 min). Después pide por
-                WhatsApp el registro anticipado y los programas de preparación
-                GPH–CRACKS. Mismo número de las visorías anteriores.
-              </p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <a href={fichaHref} className="mf-btn-gph">
-                  Arma / reclama ficha
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center rounded-full border border-mf-border bg-white px-5 py-2.5 text-sm font-semibold text-mf-gph-ink hover:bg-mf-canvas"
-                >
-                  WhatsApp {VISORIA_2027_WHATSAPP_DISPLAY}
-                </a>
-              </div>
-              <p className="mt-4 text-xs text-mf-text-muted">
-                También puedes escribir a{" "}
-                <Link href="/fut/visorias" className="font-semibold text-mf-gph hover:underline">
-                  /fut/visorias
-                </Link>{" "}
-                si buscas la edición anterior.
-              </p>
+        <section
+          id="registro"
+          className="scroll-mt-24 mx-auto max-w-3xl px-4 pb-12 sm:px-6 sm:pb-16"
+        >
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-mf-gph">
+            Inscripción
+          </p>
+          <h2 className="mt-2 text-2xl font-semibold tracking-[-0.03em] text-mf-gph-ink sm:text-3xl">
+            Registro anticipado {VISORIA_2027.monthLabel}
+          </h2>
+          <p className="mt-3 text-sm leading-7 text-mf-text-secondary">
+            Lo llena el padre, madre o tutor. Un minuto. El folio queda en MiFicha;
+            GPH confirma por WhatsApp sede y horario. Sin promesa de selección, beca
+            o contrato.
+          </p>
+          <div className="mt-8 overflow-hidden rounded-xl border border-mf-border bg-white shadow-[var(--mf-shadow)]">
+            <div className="h-1 bg-mf-gph" aria-hidden />
+            <div className="p-5 sm:p-7">
+              <Visoria2027RegisterForm />
             </div>
           </div>
+          <div className="mt-6 rounded-2xl border border-[#fdba74] bg-[#fff7ed] px-5 py-5">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#c2410c]">
+              Después del registro
+            </p>
+            <p className="mt-2 text-sm leading-7 text-mf-text-secondary">
+              Completa la ficha MiFicha (gratis) con foto e historia. Dudas: WhatsApp{" "}
+              {VISORIA_2027_WHATSAPP_DISPLAY}.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <a href={fichaHref} className="mf-btn-gph">
+                Armar / reclamar ficha
+                <ArrowRight className="h-4 w-4" />
+              </a>
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center rounded-full border border-mf-border bg-white px-5 py-2.5 text-sm font-semibold text-mf-gph-ink hover:bg-mf-canvas"
+              >
+                WhatsApp {VISORIA_2027_WHATSAPP_DISPLAY}
+              </a>
+            </div>
+          </div>
+          <p className="mt-4 text-xs leading-6 text-mf-text-muted">
+            Menores de edad: el consentimiento es del tutor. Edición anterior:{" "}
+            <Link href="/fut/visorias" className="font-semibold text-mf-gph hover:underline">
+              /fut/visorias
+            </Link>
+            .{" "}
+            <Link
+              href="/fut/aviso-privacidad"
+              className="font-semibold text-mf-brand hover:underline"
+            >
+              Aviso de privacidad
+            </Link>
+            .
+          </p>
         </section>
       </main>
       <SiteFooter />

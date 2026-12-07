@@ -170,7 +170,8 @@ export function birthYearFromDate(iso: string): number | null {
   const day = Number(match[3]);
   if (month < 1 || month > 12 || day < 1 || day > 31) return null;
   // Rango amplio: categorías oficiales filtran con categoryFitsBirthYear; "otro" usa año real.
-  if (year < 2000 || year > 2022) return null;
+  // Tope 2025: cubre menores en registro anticipado 2027 (abril).
+  if (year < 2000 || year > 2025) return null;
   return year;
 }
 
