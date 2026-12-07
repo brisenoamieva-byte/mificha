@@ -29,8 +29,8 @@ const TEMPLATES = [
     id: "visorias",
     title: "Visoría / tryout",
     body: "Tras el evento, reclama fichas pending por WhatsApp o correo del tutor. Nudge de consentimiento a 24h.",
-    cta: "Ver visorías",
-    href: "/fut/visorias?utm_source=captacion&utm_medium=tryout&utm_campaign=nacional",
+    cta: "Ver visorías 2027",
+    href: "/fut/visorias-2027?utm_source=captacion&utm_medium=tryout&utm_campaign=nacional",
   },
 ] as const;
 

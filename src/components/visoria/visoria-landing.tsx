@@ -12,6 +12,7 @@ import {
   VISORIA_VIDEOS,
   visoriaContactWhatsAppHref,
 } from "@/lib/visoria-event";
+import { VISORIA_2027_PATH } from "@/lib/visoria-2027";
 
 const FACTS = [
   { value: VISORIA_EVENT.cost, label: "Inscripción" },
@@ -25,6 +26,21 @@ export function VisoriaLanding() {
     <div className="flex min-h-dvh flex-col bg-mf-canvas">
       <SiteHeader actionHref="#registro" actionLabel="Registrarme" />
       <main className="flex-1">
+        <div className="border-b border-[#fdba74] bg-[#fff7ed] px-4 py-3 sm:px-6">
+          <div className="mx-auto flex max-w-6xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-[#9a3412]">
+              <span className="font-semibold">Próximo:</span> Visorías GPH–CRACKS
+              2027 · 29–30 abr y 1 may · Querétaro
+            </p>
+            <Link
+              href={VISORIA_2027_PATH}
+              className="inline-flex items-center gap-1 text-sm font-semibold text-[#c2410c] hover:underline"
+            >
+              Ver registro anticipado
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
         <section className="relative overflow-hidden bg-mf-gph-ink text-white">
           <div className="absolute inset-x-0 top-0 h-1 bg-mf-gph" aria-hidden />
           <div

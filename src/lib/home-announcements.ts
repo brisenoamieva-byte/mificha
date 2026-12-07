@@ -4,6 +4,7 @@ import {
 } from "@/lib/gph-pachuca-segunda-fase";
 import { GPH_FUN, GPH_FUN_PATH } from "@/lib/gph-fun";
 import { VISORIA_EVENT, VISORIA_PUBLIC_PATH } from "@/lib/visoria-event";
+import { VISORIA_2027, VISORIA_2027_PATH } from "@/lib/visoria-2027";
 import { CRACKS_TRYOUTS, CRACKS_TRYOUTS_PATH } from "@/lib/cracks-tryouts";
 import { MISION_PATH } from "@/lib/mision";
 
@@ -25,6 +26,15 @@ export interface HomeAnnouncement {
  * No duplica el buscador ni CTAs de cuenta.
  */
 export const HOME_ANNOUNCEMENTS: HomeAnnouncement[] = [
+  {
+    id: "visorias-gph-cracks-2027",
+    tone: "event",
+    eyebrow: "Visorías 2027",
+    title: VISORIA_2027.title,
+    detail: `${VISORIA_2027.datesLabel} · ${VISORIA_2027.city}`,
+    href: VISORIA_2027_PATH,
+    until: "2027-05-01",
+  },
   {
     id: "diagnostico-gph-promo-2026",
     tone: "gph",
