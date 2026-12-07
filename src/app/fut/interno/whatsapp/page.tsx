@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PartnershipAccessGate } from "@/components/interno/partnership-access-gate";
+import { InternoAccessGate } from "@/components/interno/interno-access-gate";
 import { WhatsAppInboxPanel } from "@/components/interno/whatsapp-inbox-panel";
 
 export const metadata: Metadata = {
@@ -9,13 +9,14 @@ export const metadata: Metadata = {
 
 export default function InternoWhatsAppPage() {
   return (
-    <PartnershipAccessGate
+    <InternoAccessGate
+      access="founder"
       nextPath="/fut/interno/whatsapp"
       loadingLabel="Verificando acceso…"
     >
       <main className="min-h-dvh bg-mf-canvas">
         <WhatsAppInboxPanel />
       </main>
-    </PartnershipAccessGate>
+    </InternoAccessGate>
   );
 }

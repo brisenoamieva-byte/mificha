@@ -28,5 +28,5 @@ WHATSAPP_PHONE_NUMBER_ID=1440399339160246
 ## Probar
 
 1. Desde un celular, escribe a **442 336 1602**.
-2. Abre `https://www.mificha.mx/fut/interno/whatsapp` (Ricardo / Gustavo).
+2. Abre `https://www.mificha.mx/fut/interno/whatsapp` (solo Ricardo / founder).
 3. Debe aparecer el hilo; puedes responder desde ahí (ventana 24h).
