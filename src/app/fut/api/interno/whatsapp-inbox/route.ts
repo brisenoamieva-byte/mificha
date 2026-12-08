@@ -50,7 +50,12 @@ export async function GET(request: Request) {
       contact_name: t.contact_name,
       updated_at: t.updated_at,
       unread: Math.max(0, Number(t.unread) || 0),
-      preview: t.messages[t.messages.length - 1]?.text || null,
+      preview: (() => {
+        const last = t.messages[t.messages.length - 1] as
+          | { text?: string | null; body?: string | null }
+          | undefined;
+        return last?.text || last?.body || null;
+      })(),
       message_count: t.messages.length,
     })),
   });

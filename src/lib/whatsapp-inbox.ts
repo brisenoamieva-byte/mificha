@@ -61,10 +61,42 @@ export async function readWhatsAppInbox(
   }
 }
 
+function messageTs(message: Partial<WhatsAppInboxMessage> & { at?: string }) {
+  return String(message.timestamp || message.at || "");
+}
+
+function normalizeMessage(
+  message: Partial<WhatsAppInboxMessage> & {
+    body?: string | null;
+    at?: string;
+  },
+  threadWaId: string,
+  contactName: string | null,
+): WhatsAppInboxMessage {
+  const ts =
+    messageTs(message) || new Date().toISOString();
+  return {
+    id: String(message.id || `msg-${ts}`),
+    wa_id: String(message.wa_id || threadWaId),
+    contact_name: message.contact_name ?? contactName,
+    direction: message.direction === "out" ? "out" : "in",
+    type: String(message.type || "text"),
+    text:
+      message.text != null
+        ? message.text
+        : message.body != null
+          ? String(message.body)
+          : null,
+    timestamp: ts,
+    created_at: String(message.created_at || ts),
+  };
+}
+
 function latestMessageTs(thread: Pick<WhatsAppInboxThread, "messages" | "updated_at">) {
   let latest = thread.updated_at || "";
   for (const message of thread.messages || []) {
-    if (message.timestamp && message.timestamp > latest) latest = message.timestamp;
+    const ts = messageTs(message);
+    if (ts && ts > latest) latest = ts;
   }
   return latest || new Date().toISOString();
 }
@@ -82,9 +114,9 @@ function countUnread(thread: WhatsAppInboxThread): number {
 }
 
 function finalizeThread(thread: WhatsAppInboxThread): WhatsAppInboxThread {
-  const messages = [...thread.messages].sort((a, b) =>
-    a.timestamp.localeCompare(b.timestamp),
-  );
+  const messages = (thread.messages || [])
+    .map((m) => normalizeMessage(m, thread.wa_id, thread.contact_name))
+    .sort((a, b) => messageTs(a).localeCompare(messageTs(b)));
   const trimmed =
     messages.length > MAX_MESSAGES_PER_THREAD
       ? messages.slice(-MAX_MESSAGES_PER_THREAD)

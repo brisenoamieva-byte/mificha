@@ -83,24 +83,33 @@ export function WhatsAppInboxPanel() {
   const openThread = useCallback(async (waId: string) => {
     setSelected(waId);
     setError(null);
+    setThread(null);
     setThreads((prev) =>
       prev.map((t) => (t.wa_id === waId ? { ...t, unread: 0 } : t)),
     );
-    const headers = await authHeaders();
-    const res = await fetch(
-      `/fut/api/interno/whatsapp-inbox?wa_id=${encodeURIComponent(waId)}`,
-      { headers, cache: "no-store" },
-    );
-    const data = (await res.json()) as {
-      thread?: ThreadDetail;
-      error?: string;
-      unread?: number;
-    };
-    if (!res.ok) throw new Error(data.error || "No se pudo abrir");
-    setThread(data.thread || null);
-    setThreads((prev) =>
-      prev.map((t) => (t.wa_id === waId ? { ...t, unread: 0 } : t)),
-    );
+    try {
+      const headers = await authHeaders();
+      const res = await fetch(
+        `/fut/api/interno/whatsapp-inbox?wa_id=${encodeURIComponent(waId)}`,
+        { headers, cache: "no-store" },
+      );
+      const data = (await res.json()) as {
+        thread?: ThreadDetail;
+        error?: string;
+        unread?: number;
+      };
+      if (!res.ok) throw new Error(data.error || "No se pudo abrir");
+      if (!data.thread) {
+        throw new Error("No se encontró el hilo en el store.");
+      }
+      setThread(data.thread);
+      setThreads((prev) =>
+        prev.map((t) => (t.wa_id === waId ? { ...t, unread: 0 } : t)),
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo abrir");
+      setThread(null);
+    }
   }, []);
 
   useEffect(() => {
