@@ -121,6 +121,15 @@ export default function TerminosPage() {
           padres o terceros derivadas del uso de fichas o estadísticas.
         </LegalParagraph>
         <LegalParagraph>
+          Cuando una academia, organizador o aliado (por ejemplo Academia Real GPH)
+          imparte entrenamientos, clases muestra, visorías u otras actividades
+          presenciales, esa actividad la organiza y dirige dicho aliado. MiFicha
+          provee la plataforma de ficha y registro; no sustituye al entrenador ni
+          asume la dirección de la sesión en cancha. La participación de menores
+          requiere aceptación del tutor conforme a los formularios o acuerdos de
+          cada actividad.
+        </LegalParagraph>
+        <LegalParagraph>
           En la medida permitida por la ley mexicana, la responsabilidad total de
           MiFicha por daños directos derivados del servicio se limita al monto pagado
           por la Academia en los últimos doce meses, o cien dólares estadounidenses

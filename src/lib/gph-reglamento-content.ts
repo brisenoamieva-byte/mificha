@@ -3,7 +3,7 @@
  * Cualquier cambio de texto o tarifas = nueva versión (bump VERSION).
  */
 
-export const GPH_REGLAMENTO_VERSION = "2027.1";
+export const GPH_REGLAMENTO_VERSION = "2027.2";
 export const GPH_REGLAMENTO_TITLE = "Reglamento y Carta Compromiso";
 export const GPH_REGLAMENTO_ISSUED_AT = "2027-01-01";
 
@@ -59,7 +59,7 @@ export interface GphReglamentoSection {
   paragraphs: string[];
 }
 
-/** Cuerpo fijo del reglamento (secciones 3–9). Secciones 1–2 son campos del acuerdo. */
+/** Cuerpo fijo del reglamento (secciones 3–10). Secciones 1–2 son campos del acuerdo. */
 export const GPH_REGLAMENTO_SECTIONS: GphReglamentoSection[] = [
   {
     id: "compromisos_gph",
@@ -116,18 +116,28 @@ export const GPH_REGLAMENTO_SECTIONS: GphReglamentoSection[] = [
     ],
   },
   {
+    id: "riesgo_deportivo",
+    title: "8. Riesgo deportivo y responsabilidades",
+    paragraphs: [
+      "El fútbol y el entrenamiento implican esfuerzo físico y riesgo ordinario de lesiones o accidentes propios de la práctica deportiva.",
+      "La actividad presencial (entrenamientos, clase muestra, visorías u otras sesiones en cancha) es organizada y dirigida por Academia Real GPH (GPH Performance Hub). MiFicha opera la plataforma digital de ficha, registro y, en su caso, cobros en línea; no actúa como entrenador ni como responsable de la sesión en cancha.",
+      "Al firmar, el padre, madre o tutor declara conocer ese riesgo, autoriza la participación del menor y asume la responsabilidad parental ordinaria respecto del jugador durante la actividad, sin perjuicio de lo que corresponda por dolo o negligencia grave conforme a la ley mexicana.",
+      "GPH se compromete a operar con diligencia profesional razonable (planeación, comunicación y cuidado del grupo). Este apartado no libera a GPH de responsabilidades que la ley le imponga por su actuación.",
+    ],
+  },
+  {
     id: "resultados",
-    title: "8. Seguimiento, resultados y comunicación",
+    title: "9. Seguimiento, resultados y comunicación",
     paragraphs: [
       "El objetivo de este programa es obtener una mejora medible, hábitos y desarrollo individual. GPH asume la responsabilidad y el compromiso de prestar el servicio acordado, pero no garantiza convocatorias, visorías, becas, selección, contrato profesional ni un resultado deportivo específico.",
     ],
   },
   {
     id: "aceptacion",
-    title: "9. Aceptación y derechos",
+    title: "10. Aceptación y derechos",
     paragraphs: [
       "Cualquier modificación sustancial de precio, horario, sede, alcance o condiciones deberá comunicarse por escrito y ser aceptada por las partes. Nada de lo aquí previsto limita los derechos que correspondan a la familia como consumidora. Las partes procurarán resolver primero cualquier diferencia por comunicación directa y de buena fe.",
-      "Al firmar, las partes declaran haber leído, comprendido y aceptado el presente Reglamento y Carta Compromiso.",
+      "Al firmar, las partes declaran haber leído, comprendido y aceptado el presente Reglamento y Carta Compromiso, incluida la sección de riesgo deportivo.",
     ],
   },
 ];

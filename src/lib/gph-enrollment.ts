@@ -21,6 +21,7 @@ import {
   type GphScheduleId,
   type GphSedeId,
 } from "@/lib/gph-reglamento-content";
+import { GPH_SPORTS_RISK_REQUIRED_ERROR } from "@/lib/legal";
 import { buildPlayerSlug, buildPublicPlayerUrl } from "@/lib/player-utils";
 import { normalizePublicCode } from "@/lib/public-player-code";
 import {
@@ -109,6 +110,7 @@ export type GphEnrollInput = {
   acceptorName: string;
   privacyAccepted: boolean;
   reglamentoAccepted: boolean;
+  sportsRiskAccepted: boolean;
   publicCode?: string | null;
   /** El tutor eligió una ficha candidata (anti-duplicado). */
   selectedChildId?: string | null;
@@ -186,6 +188,9 @@ export async function enrollGphStudent(
   }
   if (!input.privacyAccepted) {
     throw new Error("Debes aceptar el aviso de privacidad.");
+  }
+  if (!input.sportsRiskAccepted) {
+    throw new Error(GPH_SPORTS_RISK_REQUIRED_ERROR);
   }
 
   const guardianName = input.guardianName.trim();

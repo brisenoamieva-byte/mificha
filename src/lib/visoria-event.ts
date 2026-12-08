@@ -103,6 +103,8 @@ export interface VisoriaRegistrationRow {
   privacy_accepted_at: string;
   image_rights_accepted_at: string;
   clubs_share_accepted_at: string;
+  /** Aceptación de riesgo deportivo presencial (organizador GPH). */
+  sports_risk_accepted_at?: string | null;
   marketing_accepted_at: string | null;
   notes: string | null;
   age_at_registration?: number | null;

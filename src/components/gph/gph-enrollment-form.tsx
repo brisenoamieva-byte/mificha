@@ -11,7 +11,7 @@ import {
   GPH_SEDES,
   computeGphPackage,
 } from "@/lib/gph-reglamento-content";
-import { LEGAL_ROUTES } from "@/lib/legal";
+import { GPH_SPORTS_RISK_CHECKBOX_LABEL, LEGAL_ROUTES } from "@/lib/legal";
 import { GPH_WHATSAPP_DISPLAY, GPH_WHATSAPP_E164 } from "@/lib/gph-alliance";
 
 function gphWaHref(text: string) {
@@ -53,6 +53,7 @@ export function GphEnrollmentForm({
   const [publicCode, setPublicCode] = useState("");
   const [reglamento, setReglamento] = useState(false);
   const [privacy, setPrivacy] = useState(false);
+  const [sportsRisk, setSportsRisk] = useState(false);
   const [acceptorName, setAcceptorName] = useState(defaultName ?? "");
   const [honeypot, setHoneypot] = useState("");
   const [loading, setLoading] = useState(false);
@@ -107,6 +108,7 @@ export function GphEnrollmentForm({
           acceptor_name: acceptorName || guardianName,
           privacy_accepted: privacy,
           reglamento_accepted: reglamento,
+          sports_risk_accepted: sportsRisk,
           public_code: publicCode.trim() || null,
           selected_child_id: opts?.selectedChildId ?? null,
           force_new: opts?.forceNew === true,
@@ -393,6 +395,15 @@ export function GphEnrollmentForm({
             de MiFicha.
           </span>
         </label>
+        <label className="mt-3 flex items-start gap-2 text-sm text-mf-text">
+          <input
+            type="checkbox"
+            className={checkClass}
+            checked={sportsRisk}
+            onChange={(e) => setSportsRisk(e.target.checked)}
+          />
+          <span className="text-sm leading-5">{GPH_SPORTS_RISK_CHECKBOX_LABEL}</span>
+        </label>
         <label className={`${labelClass} mt-3`}>
           Nombre del tutor que firma (no el del jugador)
           <input
@@ -473,7 +484,7 @@ export function GphEnrollmentForm({
 
       <button
         type="submit"
-        disabled={loading || !reglamento || !privacy}
+        disabled={loading || !reglamento || !privacy || !sportsRisk}
         className="mf-btn-gph h-12 w-full justify-center disabled:opacity-60"
       >
         {loading ? "Inscribiendo…" : "Inscribir y firmar"}

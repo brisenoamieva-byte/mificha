@@ -42,6 +42,7 @@ export async function POST(request: Request) {
       acceptorName: String(body.acceptor_name ?? ""),
       privacyAccepted: body.privacy_accepted === true,
       reglamentoAccepted: body.reglamento_accepted === true,
+      sportsRiskAccepted: body.sports_risk_accepted === true,
       publicCode: body.public_code ? String(body.public_code) : null,
       selectedChildId: body.selected_child_id
         ? String(body.selected_child_id)

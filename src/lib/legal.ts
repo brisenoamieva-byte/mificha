@@ -10,7 +10,7 @@ export const LEGAL_ENTITY = {
   contactEmail: "hola@mificha.mx",
   privacyEmail: "privacidad@mificha.mx",
   jurisdiction: "Estados Unidos Mexicanos",
-  lastUpdated: "27 de noviembre de 2026",
+  lastUpdated: "8 de diciembre de 2026",
 } as const;
 
 export const LEGAL_ROUTES = {
@@ -24,3 +24,15 @@ export const PRIVACY_NOTICE_SHORT = `${LEGAL_ENTITY.operator}, con domicilio en 
 
 export const TERMS_ACCEPTANCE_LABEL =
   "He leído y acepto los Términos y Condiciones y el Aviso de Privacidad de MiFicha.";
+
+/**
+ * Riesgo deportivo presencial (visorías / clase muestra / entrenamientos GPH).
+ * No va en aviso de privacidad: es aceptación de actividad, no de datos.
+ */
+export const GPH_ORGANIZER_LABEL = "Academia Real GPH (GPH Performance Hub)";
+
+export const GPH_SPORTS_RISK_CHECKBOX_LABEL =
+  `Entiendo que la actividad deportiva presencial (visoría, clase muestra o entrenamiento) la organiza ${GPH_ORGANIZER_LABEL}, no MiFicha como entrenador. Como padre, madre o tutor asumo el riesgo deportivo ordinario de la práctica y la responsabilidad del menor en cancha. MiFicha solo opera la plataforma de registro y ficha. Esto no limita derechos frente a dolo o negligencia grave conforme a la ley mexicana.`;
+
+export const GPH_SPORTS_RISK_REQUIRED_ERROR =
+  "Para continuar hay que aceptar la responsabilidad del riesgo deportivo presencial.";

@@ -11,6 +11,7 @@ import {
   type VisoriaPosition,
   type VisoriaRegistrationRow,
 } from "@/lib/visoria-event";
+import { GPH_SPORTS_RISK_REQUIRED_ERROR } from "@/lib/legal";
 import { VISORIA_2027, VISORIA_2027_EVENT_ID } from "@/lib/visoria-2027";
 
 export type { VisoriaRegistrationRow };
@@ -34,6 +35,7 @@ export interface VisoriaRegistrationInput {
   privacy_accepted?: boolean;
   image_rights_accepted?: boolean;
   clubs_share_accepted?: boolean;
+  sports_risk_accepted?: boolean;
   marketing_accepted?: boolean;
   notes?: string;
   source?: "platform" | "google_forms" | "whatsapp" | "import";
@@ -116,6 +118,9 @@ export function parseVisoriaRegistration(
   if (!raw.clubs_share_accepted) {
     return { error: "Hace falta autorizar que los clubes visores vean los datos para evaluar." };
   }
+  if (is2027 && !raw.sports_risk_accepted) {
+    return { error: GPH_SPORTS_RISK_REQUIRED_ERROR };
+  }
 
   // Mapeo de columnas legado:
   // nov: thursday / friday(+gph) · 2027: 29 abr / 30 abr / 1 may
@@ -184,6 +189,8 @@ export function parseVisoriaRegistration(
       privacy_accepted_at: now,
       image_rights_accepted_at: now,
       clubs_share_accepted_at: now,
+      sports_risk_accepted_at:
+        is2027 && raw.sports_risk_accepted ? now : null,
       marketing_accepted_at: raw.marketing_accepted ? now : null,
       notes,
     },

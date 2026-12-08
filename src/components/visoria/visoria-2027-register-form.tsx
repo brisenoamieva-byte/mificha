@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { PlayerPublicCodeCard } from "@/components/public/player-public-code-card";
-import { LEGAL_ROUTES } from "@/lib/legal";
+import { GPH_SPORTS_RISK_CHECKBOX_LABEL, LEGAL_ROUTES } from "@/lib/legal";
 import { VISORIA_POSITIONS, type VisoriaCategory, type VisoriaPosition } from "@/lib/visoria-event";
 import {
   VISORIA_2027,
@@ -34,6 +34,7 @@ export function Visoria2027RegisterForm() {
   const [privacy, setPrivacy] = useState(false);
   const [imageRights, setImageRights] = useState(false);
   const [clubsShare, setClubsShare] = useState(false);
+  const [sportsRisk, setSportsRisk] = useState(false);
   const [marketing, setMarketing] = useState(false);
   const [honeypot, setHoneypot] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -66,6 +67,7 @@ export function Visoria2027RegisterForm() {
           privacy_accepted: privacy,
           image_rights_accepted: imageRights,
           clubs_share_accepted: clubsShare,
+          sports_risk_accepted: sportsRisk,
           marketing_accepted: marketing,
           honeypot,
         }),
@@ -432,6 +434,16 @@ export function Visoria2027RegisterForm() {
             redes para difundir las visorías. Puedo revocar esto escribiendo a
             privacidad@mificha.mx.
           </span>
+        </label>
+        <label className="flex gap-2 text-[11px] leading-4 text-mf-text-muted">
+          <input
+            type="checkbox"
+            required
+            checked={sportsRisk}
+            onChange={(event) => setSportsRisk(event.target.checked)}
+            className={consentCheck}
+          />
+          <span>{GPH_SPORTS_RISK_CHECKBOX_LABEL}</span>
         </label>
         <label className="flex gap-2 text-[11px] leading-4 text-mf-text-muted">
           <input
