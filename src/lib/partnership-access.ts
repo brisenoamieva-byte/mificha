@@ -9,7 +9,7 @@ export const PARTNERSHIP_STAFF = [
   {
     name: "Gustavo Reyes",
     email: "gkperformancehub@gmail.com",
-    userId: null as string | null,
+    userId: "4a6830ec-1c5b-4f57-a10e-dfa48acd6196",
   },
 ] as const;
 

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   canManageVisorias,
   insertVisoriaRegistration,
+  listAllVisoriaRegistrations,
   listVisoriaRegistrations,
   type VisoriaRegistrationInput,
 } from "@/lib/visoria-server";
@@ -49,12 +50,15 @@ export async function GET(request: Request) {
     }
     const url = new URL(request.url);
     const eventId =
-      url.searchParams.get("event_id")?.trim() || undefined;
-    const registrations = await listVisoriaRegistrations(admin, eventId);
+      url.searchParams.get("event_id")?.trim() || "all";
+    const registrations =
+      eventId === "all"
+        ? await listAllVisoriaRegistrations(admin)
+        : await listVisoriaRegistrations(admin, eventId);
     return NextResponse.json({
       registrations,
       count: registrations.length,
-      event_id: eventId || null,
+      event_id: eventId,
     });
   } catch (error) {
     const message =

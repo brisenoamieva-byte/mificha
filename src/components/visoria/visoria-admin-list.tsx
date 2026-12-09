@@ -73,14 +73,15 @@ export function VisoriaAdminList() {
   const [rows, setRows] = useState<VisoriaRegistrationRow[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [eventId, setEventId] = useState(VISORIA_2027_EVENT_ID);
+  const [eventId, setEventId] = useState<"all" | typeof VISORIA_2027_EVENT_ID | typeof VISORIA_EVENT_ID>("all");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<"all" | "femenil" | "varonil" | "otro">("all");
   const [day, setDay] = useState<"all" | "jueves" | "viernes" | "sabado">("all");
   const [source, setSource] = useState("all");
-  const [sortKey, setSortKey] = useState<SortKey>("player_full_name");
-  const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
+  const [sortKey, setSortKey] = useState<SortKey>("created_at");
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
   const is2027 = eventId === VISORIA_2027_EVENT_ID;
+  const isAll = eventId === "all";
 
   useEffect(() => {
     let cancelled = false;
@@ -147,7 +148,13 @@ export function VisoriaAdminList() {
       Tutor: row.guardian_name,
       WhatsApp: row.guardian_phone,
       Correo: row.guardian_email ?? "",
-      ...(is2027
+      Edición:
+        row.event_id === VISORIA_2027_EVENT_ID
+          ? "2027"
+          : row.event_id === VISORIA_EVENT_ID
+            ? "2026"
+            : row.event_id,
+      ...(row.event_id === VISORIA_2027_EVENT_ID
         ? {
             "29 abr": row.attend_thursday ? "Sí" : "",
             "30 abr": row.attend_friday ? "Sí" : "",
@@ -167,7 +174,11 @@ export function VisoriaAdminList() {
     XLSX.utils.book_append_sheet(book, sheet, "Visorías");
     XLSX.writeFile(
       book,
-      is2027 ? "visorias-gph-cracks-2027.xlsx" : "visorias-queretaro-nov-2026.xlsx",
+      isAll
+        ? "visorias-todas.xlsx"
+        : is2027
+          ? "visorias-gph-cracks-2027.xlsx"
+          : "visorias-queretaro-nov-2026.xlsx",
     );
   }
 
@@ -201,13 +212,25 @@ export function VisoriaAdminList() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-mf-gph">
-            {is2027 ? VISORIA_2027.organizers : VISORIA_EVENT.organizers}
+            {isAll
+              ? "GPH / CRACKS · todas las ediciones"
+              : is2027
+                ? VISORIA_2027.organizers
+                : VISORIA_EVENT.organizers}
           </p>
           <h1 className="mt-1 text-2xl font-semibold text-mf-text">
-            Registros · {is2027 ? VISORIA_2027.title : "visorías Querétaro nov 2026"}
+            Registros ·{" "}
+            {isAll
+              ? "todas las visorías"
+              : is2027
+                ? VISORIA_2027.title
+                : "visorías Querétaro nov 2026"}
           </h1>
           <p className="mt-1 text-sm text-mf-text-secondary">
-            {visible.length} de {rows.length} filas
+            {visible.length} de {rows.length} inscritos
+            {is2027 && rows.length <= 5
+              ? " · en 2027 aún hay pocos; cambia a «Todas» o 2026 para ver el resto"
+              : ""}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -215,7 +238,11 @@ export function VisoriaAdminList() {
             Descargar Excel
           </button>
           <Link
-            href={is2027 ? "/fut/visorias-2027#registro" : "/fut/visorias"}
+            href={
+              isAll || is2027
+                ? "/fut/visorias-2027#registro"
+                : "/fut/visorias"
+            }
             className="mf-btn-gph-ghost"
             target="_blank"
           >
@@ -233,6 +260,7 @@ export function VisoriaAdminList() {
           }}
           className="mf-input w-auto"
         >
+          <option value="all">Todas las ediciones</option>
           <option value={VISORIA_2027_EVENT_ID}>2027 · GPH–CRACKS</option>
           <option value={VISORIA_EVENT_ID}>2026 · nov Querétaro</option>
         </select>
@@ -258,7 +286,13 @@ export function VisoriaAdminList() {
           className="mf-input w-auto"
         >
           <option value="all">Todos los días</option>
-          {is2027 ? (
+          {isAll ? (
+            <>
+              <option value="jueves">Jueves (26 / 29)</option>
+              <option value="viernes">Viernes (27 / 30)</option>
+              <option value="sabado">Sábado 1 may</option>
+            </>
+          ) : is2027 ? (
             <>
               <option value="jueves">29 abr</option>
               <option value="viernes">30 abr</option>
@@ -288,6 +322,9 @@ export function VisoriaAdminList() {
           <thead>
             <tr className="border-b border-mf-border text-[11px] text-mf-text-muted">
               <th className="sticky top-0 bg-white px-3 py-2 font-medium">Código</th>
+              {isAll ? (
+                <th className="sticky top-0 bg-white px-3 py-2 font-medium">Edición</th>
+              ) : null}
               {header("player_full_name", "Jugador")}
               {header("category", "Cat.")}
               {header("birth_date", "Nacimiento")}
@@ -303,16 +340,26 @@ export function VisoriaAdminList() {
           <tbody>
             {visible.length === 0 ? (
               <tr>
-                <td colSpan={11} className="px-3 py-8 text-center text-mf-text-muted">
+                <td
+                  colSpan={isAll ? 12 : 11}
+                  className="px-3 py-8 text-center text-mf-text-muted"
+                >
                   Ninguna fila coincide con el filtro.
                 </td>
               </tr>
             ) : (
-              visible.map((row) => (
+              visible.map((row) => {
+                const rowIs2027 = row.event_id === VISORIA_2027_EVENT_ID;
+                return (
                 <tr key={row.id} className="border-t border-mf-border-subtle align-top">
                   <td className="px-3 py-2 font-mono text-xs font-semibold tracking-wide text-mf-gph">
                     {row.public_code ?? "—"}
                   </td>
+                  {isAll ? (
+                    <td className="px-3 py-2 text-xs text-mf-text-secondary">
+                      {rowIs2027 ? "2027" : "2026"}
+                    </td>
+                  ) : null}
                   <td className="px-3 py-2">
                     <p className="font-medium">{row.player_full_name}</p>
                     <p className="text-[11px] text-mf-text-muted">{positionLabel(row.position)}</p>
@@ -331,7 +378,7 @@ export function VisoriaAdminList() {
                     </a>
                   </td>
                   <td className="px-3 py-2 text-xs">
-                    {is2027
+                    {rowIs2027
                       ? [
                           row.attend_thursday ? "29 abr" : null,
                           row.attend_friday ? "30 abr" : null,
@@ -349,7 +396,8 @@ export function VisoriaAdminList() {
                   <td className="px-3 py-2 text-xs">{row.nui}</td>
                   <td className="px-3 py-2 text-xs">{sourceLabel(row.source)}</td>
                 </tr>
-              ))
+                );
+              })
             )}
           </tbody>
         </table>
