@@ -43,6 +43,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-.vercel
+# ops scratch (scripts/registries locales; lo ya trackeado sigue en git)
+/tmp/
 
-.env*
+# borradores locales (no van al sitio)
+/docs/references/
+/public/marketing/instagram/
