@@ -255,7 +255,12 @@ export function VisoriaAdminList() {
         <select
           value={eventId}
           onChange={(event) => {
-            setEventId(event.target.value);
+            setEventId(
+              event.target.value as
+                | "all"
+                | typeof VISORIA_2027_EVENT_ID
+                | typeof VISORIA_EVENT_ID,
+            );
             setDay("all");
           }}
           className="mf-input w-auto"
