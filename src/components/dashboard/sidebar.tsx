@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   LineChart,
   Mail,
+  MessageCircle,
   ClipboardList,
   Eye,
   Settings,
@@ -20,6 +21,7 @@ import { PitchDeckNavLink } from "@/components/dashboard/pitch-deck-nav-link";
 import { useDashboard } from "@/components/dashboard/dashboard-context";
 import { canViewPartnershipLedger } from "@/lib/partnership-access";
 import { canViewVisoriaRoster } from "@/lib/visoria-access";
+import { canAccessWhatsAppInbox } from "@/lib/whatsapp-inbox-access";
 
 const navItems = [
   { href: "/fut/dashboard", label: "Inicio", icon: LayoutDashboard },
@@ -42,6 +44,7 @@ export function DashboardSidebar({ open, onClose }: DashboardSidebarProps) {
   const staffUser = { id: profile?.id, email: profile?.email };
   const canSeeVisorias = canViewVisoriaRoster(staffUser);
   const canSeeLedger = canViewPartnershipLedger(staffUser);
+  const canSeeWhatsAppInbox = canAccessWhatsAppInbox(staffUser);
 
   const content = (
     <div className="flex h-full flex-col">
@@ -70,6 +73,20 @@ export function DashboardSidebar({ open, onClose }: DashboardSidebarProps) {
           >
             <Eye className="h-[18px] w-[18px] shrink-0" />
             Visorías
+          </Link>
+        ) : null}
+        {canSeeWhatsAppInbox ? (
+          <Link
+            href="/fut/interno/whatsapp"
+            onClick={onClose}
+            className={
+              pathname.startsWith("/fut/interno/whatsapp")
+                ? "mf-nav-link-active"
+                : "mf-nav-link"
+            }
+          >
+            <MessageCircle className="h-[18px] w-[18px] shrink-0" />
+            WhatsApp
           </Link>
         ) : null}
         {canSeeVisorias || canSeeLedger ? (

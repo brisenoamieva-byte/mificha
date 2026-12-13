@@ -11,8 +11,9 @@ interface InternoAccessGateProps {
   /**
    * `founder` = solo Ricardo (playbook de lanzamiento).
    * `interno` = lista PITCH_ALLOWED_* (herramientas internas).
+   * `whatsapp` = Ricardo + Gustavo (inbox Cloud para contestar).
    */
-  access?: "interno" | "founder";
+  access?: "interno" | "founder" | "whatsapp";
 }
 
 export function InternoAccessGate({
@@ -41,7 +42,9 @@ export function InternoAccessGate({
         const accessPath =
           access === "founder"
             ? "/fut/api/interno/founder-access"
-            : "/fut/api/interno/pitch-access";
+            : access === "whatsapp"
+              ? "/fut/api/interno/whatsapp-access"
+              : "/fut/api/interno/pitch-access";
 
         const response = await fetch(accessPath, {
           headers: {

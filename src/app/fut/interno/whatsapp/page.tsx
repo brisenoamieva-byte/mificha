@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export default function InternoWhatsAppPage() {
   return (
     <InternoAccessGate
-      access="founder"
+      access="whatsapp"
       nextPath="/fut/interno/whatsapp"
       loadingLabel="Verificando acceso…"
     >

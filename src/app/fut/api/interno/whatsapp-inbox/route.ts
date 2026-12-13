@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { canAccessFounderPlaybook } from "@/lib/pitch-access";
 import { getAuthedSupabaseClient } from "@/lib/supabase-server";
+import { canAccessWhatsAppInbox } from "@/lib/whatsapp-inbox-access";
 import {
   markWhatsAppThreadRead,
   readWhatsAppInbox,
@@ -9,7 +9,7 @@ import {
 
 export const dynamic = "force-dynamic";
 
-async function requireFounder(request: Request) {
+async function requireInboxStaff(request: Request) {
   const supabase = await getAuthedSupabaseClient(request);
   const {
     data: { user },
@@ -17,14 +17,14 @@ async function requireFounder(request: Request) {
   if (!user) {
     return { error: NextResponse.json({ error: "Inicia sesión." }, { status: 401 }) };
   }
-  if (!canAccessFounderPlaybook(user.id, user.email)) {
+  if (!canAccessWhatsAppInbox({ id: user.id, email: user.email })) {
     return { error: NextResponse.json({ error: "No autorizado." }, { status: 403 }) };
   }
   return { user };
 }
 
 export async function GET(request: Request) {
-  const gate = await requireFounder(request);
+  const gate = await requireInboxStaff(request);
   if ("error" in gate) return gate.error;
 
   const store = await readWhatsAppInbox();
@@ -62,7 +62,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const gate = await requireFounder(request);
+  const gate = await requireInboxStaff(request);
   if ("error" in gate) return gate.error;
 
   const body = (await request.json()) as {
