@@ -55,6 +55,7 @@ export function WhatsAppInboxPanel() {
   const [thread, setThread] = useState<ThreadDetail | null>(null);
   const [reply, setReply] = useState("");
   const [loading, setLoading] = useState(true);
+  const [opening, setOpening] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -83,7 +84,8 @@ export function WhatsAppInboxPanel() {
   const openThread = useCallback(async (waId: string) => {
     setSelected(waId);
     setError(null);
-    setThread(null);
+    setOpening(true);
+    setReply("");
     setThreads((prev) =>
       prev.map((t) => (t.wa_id === waId ? { ...t, unread: 0 } : t)),
     );
@@ -108,7 +110,14 @@ export function WhatsAppInboxPanel() {
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo abrir");
-      setThread(null);
+      setThread({
+        wa_id: waId,
+        contact_name: null,
+        unread: 0,
+        messages: [],
+      });
+    } finally {
+      setOpening(false);
     }
   }, []);
 
@@ -202,7 +211,11 @@ export function WhatsAppInboxPanel() {
       ) : null}
 
       <div className="grid min-h-[70vh] flex-1 gap-3 lg:grid-cols-[320px_1fr]">
-        <aside className="overflow-hidden rounded-xl border border-mf-border bg-white">
+        <aside
+          className={`overflow-hidden rounded-xl border border-mf-border bg-white ${
+            selected ? "hidden lg:block" : ""
+          }`}
+        >
           <div className="border-b border-mf-border px-3 py-2 text-xs font-semibold uppercase tracking-wide text-mf-text-secondary">
             Conversaciones
           </div>
@@ -250,21 +263,41 @@ export function WhatsAppInboxPanel() {
           )}
         </aside>
 
-        <section className="flex min-h-[70vh] flex-col overflow-hidden rounded-xl border border-mf-border bg-white">
-          {!selected || !thread ? (
+        <section
+          className={`min-h-[70vh] flex-col overflow-hidden rounded-xl border border-mf-border bg-white ${
+            selected ? "flex" : "hidden lg:flex"
+          }`}
+        >
+          {!selected ? (
             <div className="flex flex-1 items-center justify-center p-6 text-sm text-mf-text-secondary">
               Elige una conversación
             </div>
           ) : (
             <>
               <div className="border-b border-mf-border px-4 py-3">
+                <button
+                  type="button"
+                  className="mb-2 text-sm font-medium text-mf-gph lg:hidden"
+                  onClick={() => {
+                    setSelected(null);
+                    setThread(null);
+                    setReply("");
+                  }}
+                >
+                  ← Conversaciones
+                </button>
                 <p className="font-semibold text-mf-text">
-                  {thread.contact_name || thread.wa_id}
+                  {thread?.contact_name ||
+                    threads.find((t) => t.wa_id === selected)?.contact_name ||
+                    selected}
                 </p>
-                <p className="text-xs text-mf-text-secondary">+{thread.wa_id}</p>
+                <p className="text-xs text-mf-text-secondary">+{selected}</p>
               </div>
               <div className="flex-1 space-y-2 overflow-y-auto px-4 py-3">
-                {thread.messages.map((m) => (
+                {opening && !thread?.messages.length ? (
+                  <p className="text-sm text-mf-text-secondary">Abriendo…</p>
+                ) : null}
+                {(thread?.messages || []).map((m) => (
                   <div
                     key={m.id}
                     className={`flex ${m.direction === "out" ? "justify-end" : "justify-start"}`}
@@ -290,14 +323,14 @@ export function WhatsAppInboxPanel() {
                   </div>
                 ))}
               </div>
-              <div className="border-t border-mf-border p-3">
+              <div className="sticky bottom-0 border-t border-mf-border bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
                 <div className="flex gap-2">
                   <textarea
                     value={reply}
                     onChange={(e) => setReply(e.target.value)}
-                    rows={2}
-                    placeholder="Escribe respuesta… (Ctrl+Enter para enviar)"
-                    className="min-h-[44px] flex-1 rounded-lg border border-mf-border px-3 py-2 text-sm"
+                    rows={3}
+                    placeholder="Escribe la respuesta…"
+                    className="min-h-[72px] flex-1 rounded-lg border border-mf-border px-3 py-2 text-base sm:text-sm"
                     onKeyDown={(e) => {
                       if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
                         e.preventDefault();
@@ -307,7 +340,7 @@ export function WhatsAppInboxPanel() {
                   />
                   <button
                     type="button"
-                    className="mf-btn-gph self-end disabled:opacity-50"
+                    className="mf-btn-gph min-h-12 self-end px-4 disabled:opacity-50"
                     disabled={sending || !reply.trim()}
                     onClick={() => void sendReply()}
                   >
