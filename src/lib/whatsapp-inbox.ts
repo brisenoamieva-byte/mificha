@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fireAndForgetOpsNotify } from "@/lib/email/ops-notify";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
-import { sendWhatsAppMessage } from "@/lib/whatsapp";
+import { sendWhatsAppMessage, sendWhatsAppTemplate } from "@/lib/whatsapp";
 
 const OPS_BUCKET = "mificha-ops";
 const STORE = "ops/whatsapp-inbox.json";
@@ -330,8 +330,31 @@ export async function replyWhatsAppInbox(waId: string, text: string) {
     return { ok: false as const, error: "Falta teléfono o mensaje." };
   }
 
-  const sent = await sendWhatsAppMessage({ to: cleanTo, message: body });
-  if (!sent.ok) {
+  let sent = await sendWhatsAppMessage({ to: cleanTo, message: body });
+  if (!sent.ok && sent.errorCode === 131047) {
+    const templateName =
+      process.env.WHATSAPP_STAFF_REPLY_TEMPLATE?.trim() || "mificha_staff_reply";
+    sent = await sendWhatsAppTemplate({
+      to: cleanTo,
+      name: templateName,
+      language: "es_MX",
+      components: [
+        {
+          type: "body",
+          parameters: [{ type: "text", text: body.slice(0, 1024) }],
+        },
+      ],
+    });
+    if (!sent.ok) {
+      return {
+        ok: false as const,
+        error:
+          "Meta no deja texto libre si la familia no escribió en las últimas 24 h. " +
+          "Cuando te contesten aquí, sí puedes responder. " +
+          (sent.error || ""),
+      };
+    }
+  } else if (!sent.ok) {
     return { ok: false as const, error: sent.error || "No se pudo enviar." };
   }
 

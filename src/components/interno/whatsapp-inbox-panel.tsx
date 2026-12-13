@@ -180,8 +180,10 @@ export function WhatsAppInboxPanel() {
           <h1 className="text-2xl font-semibold text-mf-text">
             WhatsApp inbox · 442 336 1602
           </h1>
-          <p className="mt-1 text-sm text-mf-text-secondary">
-            Mensajes entrantes del Cloud API. Responder abre ventana de 24h.
+          <p className="mt-1 max-w-xl text-sm text-mf-text-secondary">
+            Contesta aquí (número Cloud 442 336 1602), no desde tu WhatsApp
+            personal. Si la familia no escribió en 24 h, el envío intenta
+            plantilla.
           </p>
         </div>
         <button

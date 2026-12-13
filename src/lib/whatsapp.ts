@@ -15,6 +15,7 @@ export interface WhatsAppSendResult {
   provider: WhatsAppProvider;
   messageId?: string;
   error?: string;
+  errorCode?: number;
 }
 
 function normalizePhone(raw: string) {
@@ -138,7 +139,7 @@ export async function sendWhatsAppTemplate(
 
   const result = (await response.json()) as {
     messages?: { id: string }[];
-    error?: { message?: string };
+    error?: { message?: string; code?: number };
   };
 
   if (!response.ok) {
@@ -146,6 +147,7 @@ export async function sendWhatsAppTemplate(
       ok: false,
       provider: "meta",
       error: result.error?.message ?? "Error Meta Cloud API (template)",
+      errorCode: result.error?.code,
     };
   }
 
@@ -199,6 +201,18 @@ async function sendViaTwilio(
   return { ok: true, provider: "twilio", messageId: result.sid };
 }
 
+function mexicoCloudRecipients(to: string): string[] {
+  const digits = to.replace(/\D/g, "");
+  const variants = [digits];
+  if (digits.length === 12 && digits.startsWith("52") && !digits.startsWith("521")) {
+    variants.push(`521${digits.slice(2)}`);
+  }
+  if (digits.length === 13 && digits.startsWith("521")) {
+    variants.push(`52${digits.slice(3)}`);
+  }
+  return [...new Set(variants.filter(Boolean))];
+}
+
 async function sendViaMetaCloud(
   to: string,
   message: string,
@@ -210,41 +224,55 @@ async function sendViaMetaCloud(
     return { ok: false, provider: "meta", error: "Meta Cloud incompleto." };
   }
 
-  const response = await fetch(
-    `https://graph.facebook.com/v21.0/${phoneNumberId}/messages`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        messaging_product: "whatsapp",
-        to,
-        type: "text",
-        text: { body: message },
-      }),
-    },
-  );
-
-  const result = (await response.json()) as {
-    messages?: { id: string }[];
-    error?: { message?: string };
+  let last: WhatsAppSendResult = {
+    ok: false,
+    provider: "meta",
+    error: "Error Meta Cloud API",
   };
 
-  if (!response.ok) {
-    return {
+  for (const recipient of mexicoCloudRecipients(to)) {
+    const response = await fetch(
+      `https://graph.facebook.com/v21.0/${phoneNumberId}/messages`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          messaging_product: "whatsapp",
+          to: recipient,
+          type: "text",
+          text: { body: message },
+        }),
+      },
+    );
+
+    const result = (await response.json()) as {
+      messages?: { id: string }[];
+      error?: { message?: string; code?: number };
+    };
+
+    if (response.ok) {
+      return {
+        ok: true,
+        provider: "meta",
+        messageId: result.messages?.[0]?.id,
+      };
+    }
+
+    last = {
       ok: false,
       provider: "meta",
       error: result.error?.message ?? "Error Meta Cloud API",
+      errorCode: result.error?.code,
     };
+
+    // Fuera de ventana 24h: no tiene sentido reintentar el otro formato MX.
+    if (result.error?.code === 131047) return last;
   }
 
-  return {
-    ok: true,
-    provider: "meta",
-    messageId: result.messages?.[0]?.id,
-  };
+  return last;
 }
 
 export function buildWhatsAppLink(message: string) {
