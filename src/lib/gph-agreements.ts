@@ -168,10 +168,17 @@ async function writeAgreements(admin: SupabaseClient, rows: GphAgreement[]) {
   });
   if (error) throw new Error(error.message);
 
-  for (let i = 0; i < 12; i++) {
-    const confirmed = await readAgreements(admin);
-    if (agreementsFingerprint(confirmed) === expected) return;
-    await sleep(120 + i * 80);
+  // Confirmar el blob recién subido por path exacto (list() a veces tarda
+  // y hacía fallar el enroll aunque el archivo ya estaba).
+  for (let i = 0; i < 16; i++) {
+    const { data, error: readError } = await admin.storage
+      .from(OPS_BUCKET)
+      .download(versionPath);
+    if (!readError && data) {
+      const confirmed = await parseAgreementsBlob(data);
+      if (confirmed && agreementsFingerprint(confirmed) === expected) return;
+    }
+    await sleep(150 + i * 100);
   }
   throw new Error("No se pudo confirmar el guardado de cartas GPH.");
 }
