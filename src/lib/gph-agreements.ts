@@ -19,6 +19,7 @@ import { isGphEvaluatorUser } from "@/lib/gph-partner-server";
 
 const OPS_BUCKET = "mificha-ops";
 const AGREEMENTS_PATH = "academies/gph-agreements.json";
+const AGREEMENTS_CURRENT = "academies/gph-agreements/CURRENT";
 
 export type GphAgreementStatus =
   | "draft"
@@ -121,7 +122,24 @@ async function parseAgreementsBlob(data: Blob | null): Promise<GphAgreement[] | 
 }
 
 async function readAgreements(admin: SupabaseClient): Promise<GphAgreement[]> {
-  // Prefer newest versioned snapshot (list is not CDN-sticky like a single object URL).
+  // 1) Puntero CURRENT → evita list() stale entre writes seguidos (send → firmar → PDF).
+  const { data: pointerBlob } = await admin.storage
+    .from(OPS_BUCKET)
+    .download(AGREEMENTS_CURRENT);
+  if (pointerBlob) {
+    try {
+      const pointed = (await pointerBlob.text()).trim();
+      if (pointed.startsWith("academies/gph-agreements/")) {
+        const { data } = await admin.storage.from(OPS_BUCKET).download(pointed);
+        const fromPointer = await parseAgreementsBlob(data);
+        if (fromPointer) return fromPointer;
+      }
+    } catch {
+      /* caer al list/legacy */
+    }
+  }
+
+  // 2) Fallback: newest versioned snapshot.
   const { data: listed } = await admin.storage.from(OPS_BUCKET).list("academies/gph-agreements", {
     limit: 40,
   });
@@ -176,7 +194,14 @@ async function writeAgreements(admin: SupabaseClient, rows: GphAgreement[]) {
       .download(versionPath);
     if (!readError && data) {
       const confirmed = await parseAgreementsBlob(data);
-      if (confirmed && agreementsFingerprint(confirmed) === expected) return;
+      if (confirmed && agreementsFingerprint(confirmed) === expected) {
+        await admin.storage.from(OPS_BUCKET).upload(
+          AGREEMENTS_CURRENT,
+          new Blob([versionPath], { type: "text/plain" }),
+          { upsert: true, contentType: "text/plain", cacheControl: "0" },
+        );
+        return;
+      }
     }
     await sleep(150 + i * 100);
   }
