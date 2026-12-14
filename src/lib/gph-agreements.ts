@@ -20,6 +20,13 @@ import { isGphEvaluatorUser } from "@/lib/gph-partner-server";
 const OPS_BUCKET = "mificha-ops";
 const AGREEMENTS_PATH = "academies/gph-agreements.json";
 const AGREEMENTS_CURRENT = "academies/gph-agreements/CURRENT";
+/** Evita lecturas stale entre create → send → firmar → PDF en el mismo proceso. */
+let agreementsMemoryHead: {
+  at: number;
+  path: string;
+  rows: GphAgreement[];
+} | null = null;
+const AGREEMENTS_MEMORY_TTL_MS = 30_000;
 
 export type GphAgreementStatus =
   | "draft"
@@ -121,7 +128,18 @@ async function parseAgreementsBlob(data: Blob | null): Promise<GphAgreement[] | 
   }
 }
 
+function cloneAgreements(rows: GphAgreement[]): GphAgreement[] {
+  return JSON.parse(JSON.stringify(rows)) as GphAgreement[];
+}
+
 async function readAgreements(admin: SupabaseClient): Promise<GphAgreement[]> {
+  if (
+    agreementsMemoryHead &&
+    Date.now() - agreementsMemoryHead.at < AGREEMENTS_MEMORY_TTL_MS
+  ) {
+    return cloneAgreements(agreementsMemoryHead.rows);
+  }
+
   // 1) Puntero CURRENT → evita list() stale entre writes seguidos (send → firmar → PDF).
   const { data: pointerBlob } = await admin.storage
     .from(OPS_BUCKET)
@@ -132,7 +150,14 @@ async function readAgreements(admin: SupabaseClient): Promise<GphAgreement[]> {
       if (pointed.startsWith("academies/gph-agreements/")) {
         const { data } = await admin.storage.from(OPS_BUCKET).download(pointed);
         const fromPointer = await parseAgreementsBlob(data);
-        if (fromPointer) return fromPointer;
+        if (fromPointer) {
+          agreementsMemoryHead = {
+            at: Date.now(),
+            path: pointed,
+            rows: fromPointer,
+          };
+          return cloneAgreements(fromPointer);
+        }
       }
     } catch {
       /* caer al list/legacy */
@@ -195,11 +220,19 @@ async function writeAgreements(admin: SupabaseClient, rows: GphAgreement[]) {
     if (!readError && data) {
       const confirmed = await parseAgreementsBlob(data);
       if (confirmed && agreementsFingerprint(confirmed) === expected) {
-        await admin.storage.from(OPS_BUCKET).upload(
-          AGREEMENTS_CURRENT,
-          new Blob([versionPath], { type: "text/plain" }),
-          { upsert: true, contentType: "text/plain", cacheControl: "0" },
-        );
+        const { error: pointerError } = await admin.storage
+          .from(OPS_BUCKET)
+          .upload(
+            AGREEMENTS_CURRENT,
+            new Blob([versionPath], { type: "text/plain" }),
+            { upsert: true, contentType: "text/plain", cacheControl: "0" },
+          );
+        if (pointerError) throw new Error(pointerError.message);
+        agreementsMemoryHead = {
+          at: Date.now(),
+          path: versionPath,
+          rows: cloneAgreements(payload),
+        };
         return;
       }
     }
